@@ -96,12 +96,11 @@ function SearchResults({ query }: { query: string }) {
     fetchResults();
   }, [query]);
 
-  const handleCopy = (code: string, title: string) => {
-    const cleanTitle = title.replace(/<[^>]*>/g, '');
-    navigator.clipboard.writeText(`${code} - ${cleanTitle}`);
+  const handleCopy = (text: string, type: string) => {
+    navigator.clipboard.writeText(text);
     toast({
       title: 'Copied to clipboard!',
-      description: `${code} - ${cleanTitle}`,
+      description: `${type}: ${text}`,
     });
   };
 
@@ -142,17 +141,17 @@ function SearchResults({ query }: { query: string }) {
           key={`${result.id}-${index}`}
           className="transition-all hover:shadow-md"
         >
-          <CardContent className="p-4 flex items-center justify-between">
-            <div className="flex-1 overflow-hidden">
-              <Link href={`/code/${result.id}`} className="block group">
+          <CardContent className="p-2 sm:p-4 flex items-center justify-between">
+            <Link href={`/code/${result.id}`} className="flex-1 overflow-hidden group">
+              <div className="flex items-center gap-4">
+                <p className="text-xl font-mono text-primary">{result.code}</p>
                 <h3 className="text-base font-semibold text-primary group-hover:underline truncate">
                   {result.title}
                 </h3>
-                <p className="text-lg font-mono text-primary/80 pt-1">{result.code}</p>
-              </Link>
-            </div>
+              </div>
+            </Link>
             <div className="pl-4">
-              <Button variant="outline" size="sm" onClick={() => handleCopy(result.code, result.title)}>
+               <Button variant="outline" size="sm" onClick={() => handleCopy(result.code, 'Code')}>
                 <Copy className="mr-2 h-4 w-4" />
                 Copy
               </Button>
