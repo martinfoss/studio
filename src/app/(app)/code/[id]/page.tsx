@@ -32,15 +32,17 @@ async function getSimpleEntity(url: string): Promise<{ id: string, title: string
 
 async function getParentHierarchy(entity: IcdEntity) {
   const parents = [];
-  let currentParentUrl = entity.parent[0];
-  while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
-    const parent = await getSimpleEntity(currentParentUrl);
-    if (parent) {
-      parents.unshift(parent);
-      const parentEntity = await getEntity(parent.id);
-      currentParentUrl = parentEntity?.parent[0];
-    } else {
-      break;
+  if (entity.parent && entity.parent.length > 0) {
+    let currentParentUrl = entity.parent[0];
+    while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
+      const parent = await getSimpleEntity(currentParentUrl);
+      if (parent) {
+        parents.unshift(parent);
+        const parentEntity = await getEntity(parent.id);
+        currentParentUrl = parentEntity?.parent[0];
+      } else {
+        break;
+      }
     }
   }
   return parents;
