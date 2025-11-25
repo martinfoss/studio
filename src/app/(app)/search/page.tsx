@@ -1,17 +1,14 @@
+
 import type { Metadata } from 'next';
-import { SearchForm } from '@/components/search-form';
 import { searchIcd } from '@/lib/icd-api';
 import type { IcdSearchResult } from '@/lib/types';
-import Link from 'next/link';
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card';
+import { SearchForm } from '@/components/search-form';
 import {
   PageHeader,
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/page-header';
+import { SearchResultItem } from './search-result-item';
 
 export const metadata: Metadata = {
   title: 'Search ICD-11',
@@ -41,31 +38,7 @@ function SearchResults({
   return (
     <div className="mt-6 space-y-2">
       {results.map((result, index) => (
-         <Link
-         key={`${result.id}-${index}`}
-         href={`/code/lookup/${result.code}`}
-         className="block"
-       >
-        <Card
-          className="transition-all hover:shadow-md"
-        >
-          <CardContent className="p-4 grid grid-cols-1 items-center gap-4">
-            <div>
-              <div className="flex items-center gap-4">
-                <p className="font-semibold text-primary text-lg w-28 text-left">
-                  {result.code}
-                </p>
-                <p className="font-semibold text-foreground/90">
-                  {result.title}
-                </p>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2 pl-[128px]">
-                {result.definition}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        </Link>
+        <SearchResultItem key={`${result.id}-${index}`} result={result} />
       ))}
     </div>
   );
