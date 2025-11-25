@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -33,7 +32,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
       <CardContent className="p-3 flex items-center justify-between gap-4">
         <Link href={`/code/lookup/${result.code}`} className="flex-1 min-w-0">
           <div className="flex items-center gap-4">
-            <p className="font-semibold text-primary font-mono text-base w-32 shrink-0">
+            <p className="font-semibold text-primary text-base w-32 shrink-0">
               {result.code}
             </p>
             <div className="flex-1 min-w-0">
