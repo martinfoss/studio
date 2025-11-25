@@ -44,50 +44,14 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
   };
 
   return (
-    <>
-      <header className="space-y-2">
-        <p className="font-mono text-base text-primary">{entity.code}</p>
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-          {entity.title}
-        </h1>
-        {entity.definition && (
-          <p className="text-lg text-muted-foreground">{entity.definition}</p>
-        )}
-      </header>
-
-      <div className="space-y-6">
+    <div className="grid gap-8 md:grid-cols-3">
+      <div className="md:col-span-2 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              AI-Generated Explanation
-            </CardTitle>
-            <CardDescription>
-              Get a simplified explanation of this code.
-            </CardDescription>
+            <CardTitle>Definition</CardTitle>
           </CardHeader>
           <CardContent>
-            {error && (
-              <Alert variant="destructive">
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            {explanation && !error && (
-              <div className="prose prose-sm max-w-none text-muted-foreground">
-                <p>{explanation}</p>
-              </div>
-            )}
-            {!explanation && (
-              <Button onClick={handleExplain} disabled={isLoading}>
-                {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Lightbulb className="mr-2 h-4 w-4" />
-                )}
-                Explain this code
-              </Button>
-            )}
+            <p className="text-muted-foreground">{entity.definition}</p>
           </CardContent>
         </Card>
 
@@ -134,6 +98,42 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
           )}
         </Accordion>
       </div>
-    </>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              AI Explanation
+            </CardTitle>
+            <CardDescription>
+              A simplified explanation of this code.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {error && (
+              <Alert variant="destructive">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            {explanation && !error && (
+              <div className="prose prose-sm max-w-none text-muted-foreground">
+                <p>{explanation}</p>
+              </div>
+            )}
+            {!explanation && (
+              <Button onClick={handleExplain} disabled={isLoading}>
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Lightbulb className="mr-2 h-4 w-4" />
+                )}
+                Explain this code
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }

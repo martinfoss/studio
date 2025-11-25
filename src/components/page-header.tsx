@@ -7,11 +7,15 @@ function PageHeader({
   return (
     <section
       className={cn(
-        "flex flex-col gap-2 border-b bg-card px-4 py-6 sm:px-6 md:py-8",
+        "flex flex-col gap-2 border-b bg-muted/20",
         className
       )}
       {...props}
-    />
+    >
+      <div className="container py-8">
+        {props.children}
+      </div>
+    </section>
   );
 }
 
@@ -22,7 +26,7 @@ function PageHeaderHeading({
   return (
     <h1
       className={cn(
-        "text-2xl container font-bold leading-tight md:text-3xl",
+        "text-3xl font-bold leading-tight tracking-tighter md:text-4xl",
         className
       )}
       {...props}
@@ -36,7 +40,7 @@ function PageHeaderDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("container text-muted-foreground", className)}
+      className={cn("mt-2 text-lg text-muted-foreground", className)}
       {...props}
     />
   );

@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@/components/ui/sidebar';
-import { Search, Sparkles } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -16,35 +11,29 @@ export function MainNav() {
     {
       href: '/search',
       label: 'Search',
-      icon: Search,
       isActive: pathname.startsWith('/search') || pathname.startsWith('/code'),
     },
     {
       href: '/ai-diagnosis',
       label: 'AI Diagnosis',
-      icon: Sparkles,
       isActive: pathname.startsWith('/ai-diagnosis'),
     },
   ];
 
   return (
-    <nav className="flex flex-col p-2">
-      <SidebarMenu>
-        {menuItems.map((item) => (
-          <SidebarMenuItem key={item.href}>
-            <SidebarMenuButton
-              asChild
-              isActive={item.isActive}
-              tooltip={{ children: item.label }}
-            >
-              <Link href={item.href}>
-                <item.icon />
-                <span>{item.label}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
-      </SidebarMenu>
+    <nav className="flex items-center space-x-6 text-sm font-medium">
+      {menuItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={cn(
+            'transition-colors hover:text-foreground/80',
+            item.isActive ? 'text-foreground' : 'text-foreground/60'
+          )}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 }

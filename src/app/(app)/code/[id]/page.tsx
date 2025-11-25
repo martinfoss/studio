@@ -2,12 +2,6 @@ import { getEntity } from '@/lib/icd-api';
 import type { IcdEntity } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -17,6 +11,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import Link from 'next/link';
 import { CodeDetails } from './code-details';
+import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 
 type CodePageProps = {
   params: {
@@ -24,8 +19,6 @@ type CodePageProps = {
   };
 };
 
-// This helper function looks up an entity by its full URL and returns a simplified object.
-// It's useful for fetching details of parents/children which are given as URLs.
 async function getSimpleEntity(url: string): Promise<{ id: string, title: string } | null> {
   const entityId = url.split('/').pop();
   if (!entityId) return null;
@@ -84,34 +77,40 @@ export default async function CodePage({ params }: CodePageProps) {
   const children = entity.child ? (await Promise.all(entity.child.map(getSimpleEntity))).filter(Boolean) as {id: string; title: string}[] : [];
 
   return (
-    <div className="flex-1 container p-4 md:p-6 space-y-8">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/search">Search</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          {parents.map((parent) => (
-            <React.Fragment key={parent.id}>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href={`/code/${parent.id}`}>{parent.title}</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-            </React.Fragment>
-          ))}
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{entity.title}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      
+    <>
+      <PageHeader>
+        <div className="container">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/search">Search</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            {parents.map((parent) => (
+              <React.Fragment key={parent.id}>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link href={`/code/${parent.id}`}>{parent.title}</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              </React.Fragment>
+            ))}
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{entity.title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <PageHeaderHeading className="mt-4">{entity.title}</PageHeaderHeading>
+        <PageHeaderDescription>{entity.code}</PageHeaderDescription>
+        </div>
+      </PageHeader>
+    <main className="container py-6 space-y-8">
       <CodeDetails entity={entity} childrenList={children} />
-
-    </div>
+    </main>
+    </>
   );
 }
 
