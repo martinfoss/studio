@@ -49,18 +49,20 @@ function SearchResults({
         <Card
           className="transition-all hover:shadow-md"
         >
-          <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 items-center gap-4">
-            <div className="md:col-span-3">
-              <p className="font-semibold text-foreground/90">
-                {result.title}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+          <CardContent className="p-4 grid grid-cols-1 items-center gap-4">
+            <div>
+              <div className="flex items-center gap-4">
+                <p className="font-semibold text-primary text-lg w-28 text-left">
+                  {result.code}
+                </p>
+                <p className="font-semibold text-foreground/90">
+                  {result.title}
+                </p>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2 pl-[128px]">
                 {result.definition}
               </p>
             </div>
-            <p className="font-mono text-primary text-lg justify-self-start md:justify-self-end">
-                {result.code}
-              </p>
           </CardContent>
         </Card>
         </Link>
