@@ -54,12 +54,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <>
-      <PageHeader>
+      <PageHeader className="text-center">
         <PageHeaderHeading>Search the ICD-11</PageHeaderHeading>
         <PageHeaderDescription>
           Find any ICD-11 code by searching for keywords.
         </PageHeaderDescription>
-        <div className="mt-6 max-w-lg">
+        <div className="mt-6 mx-auto max-w-lg">
           <SearchForm initialQuery={query} />
         </div>
       </PageHeader>
