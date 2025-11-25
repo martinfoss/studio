@@ -11,14 +11,21 @@ export function MainNav() {
 
   const translations = {
     en: {
+      search: 'Search',
       aiDiagnosis: 'AI Diagnosis',
     },
     no: {
+      search: 'Søk',
       aiDiagnosis: 'AI-diagnose',
     },
   };
 
   const menuItems = [
+    {
+      href: '/search',
+      label: translations[language].search,
+      isActive: pathname.startsWith('/search'),
+    },
     {
       href: '/ai-diagnosis',
       label: translations[language].aiDiagnosis,
