@@ -144,14 +144,14 @@ function SearchResults({ query }: { query: string }) {
           <CardContent className="p-2 sm:p-4 flex items-center justify-between">
             <Link href={`/code/${result.id}`} className="flex-1 overflow-hidden group">
               <div className="flex items-center gap-4">
-                <p className="text-xl font-mono text-primary">{result.code}</p>
+                <p className="text-base font-semibold text-blue-600 w-28">{result.code}</p>
                 <h3 className="text-base font-semibold text-primary group-hover:underline truncate">
                   {result.title}
                 </h3>
               </div>
             </Link>
             <div className="pl-4">
-               <Button variant="outline" size="sm" onClick={() => handleCopy(result.code, 'Code')}>
+               <Button variant="outline" size="sm" onClick={() => handleCopy(`${result.code} - ${result.title}`, 'Code & Title')}>
                 <Copy className="mr-2 h-4 w-4" />
                 Copy
               </Button>
