@@ -1,0 +1,193 @@
+'use client';
+import { useState } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
+import {
+  getCodeExplanation,
+  getDiagnosticSuggestions,
+} from './actions';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Lightbulb, Loader2, Sparkles, Terminal } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import Link from 'next/link';
+
+const initialState = {
+  suggestedIcd11Codes: [],
+  reasoning: '',
+  error: null,
+};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Analyzing...
+        </>
+      ) : (
+        <>
+          <Sparkles className="mr-2 h-4 w-4" />
+          Suggest Diagnosis
+        </>
+      )}
+    </Button>
+  );
+}
+
+export function DiagnosisForm() {
+  const [state, formAction] = useFormState(
+    // @ts-ignore
+    getDiagnosticSuggestions,
+    initialState
+  );
+  const [explanation, setExplanation] = useState<{
+    code: string;
+    text: string;
+  } | null>(null);
+  const [isExplanationLoading, setIsExplanationLoading] = useState(false);
+
+  const handleExplainCode = async (code: string) => {
+    setIsExplanationLoading(true);
+    const result = await getCodeExplanation(code);
+    if (result && !result.error) {
+      setExplanation({ code, text: result.explanation });
+    } else {
+      setExplanation({
+        code,
+        text: result.error || 'Could not load explanation.',
+      });
+    }
+    setIsExplanationLoading(false);
+  };
+
+  return (
+    <>
+      <Card>
+        <form action={formAction}>
+          <CardContent className="pt-6">
+            <div className="grid w-full items-center gap-6">
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="patientSymptoms">Patient Symptoms</Label>
+                <Textarea
+                  id="patientSymptoms"
+                  name="patientSymptoms"
+                  placeholder="e.g., persistent cough, fever, shortness of breath..."
+                  rows={4}
+                  required
+                />
+              </div>
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="labResults">Lab Results</Label>
+                <Textarea
+                  id="labResults"
+                  name="labResults"
+                  placeholder="e.g., White blood cell count: 15,000/mcL, Chest X-ray: shows consolidation in the left lower lobe..."
+                  rows={4}
+                  required
+                />
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-end">
+            <SubmitButton />
+          </CardFooter>
+        </form>
+      </Card>
+
+      {state.error && (
+        <Alert variant="destructive" className="mt-6">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>An Error Occurred</AlertTitle>
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
+      )}
+
+      {state.reasoning && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              AI-Powered Analysis
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div>
+              <h3 className="font-semibold mb-2">Reasoning</h3>
+              <p className="text-muted-foreground text-sm">{state.reasoning}</p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-2">Suggested Codes</h3>
+              {state.suggestedIcd11Codes && state.suggestedIcd11Codes.length > 0 ? (
+                <ul className="space-y-2">
+                  {state.suggestedIcd11Codes.map((code: string) => (
+                    <li
+                      key={code}
+                      className="flex items-center justify-between rounded-md border p-3"
+                    >
+                      <Link
+                        href={`/code/lookup/${code}`}
+                        className="font-mono text-primary hover:underline"
+                      >
+                        {code}
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleExplainCode(code)}
+                        disabled={isExplanationLoading}
+                      >
+                         <Lightbulb className="mr-2 h-4 w-4" />
+                        Explain
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  The AI did not find any relevant codes based on the provided
+                  information.
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog
+        open={!!explanation}
+        onOpenChange={(open) => !open && setExplanation(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Explanation for {explanation?.code}</DialogTitle>
+            <DialogDescription>
+              This is an AI-generated explanation and should be used for
+              informational purposes only.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 text-sm text-muted-foreground">
+            {explanation?.text}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
