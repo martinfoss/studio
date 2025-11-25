@@ -24,7 +24,7 @@ async function getSimpleEntity(url: string): Promise<{ id: string, title: string
   if (!entityId) return null;
   try {
     const entity = await getEntity(entityId);
-    return entity ? { id: entityId, title: entity.title } : null;
+    return entity ? { id: entityId, title: entity.title.replace(/<[^>]*>/g, '') } : null;
   } catch {
     return null;
   }
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: CodePageProps) {
   }
 
   return {
-    title: `${entity.code} - ${entity.title}`,
+    title: `${entity.code} - ${entity.title.replace(/<[^>]*>/g, '')}`,
     description: entity.definition,
   };
 }
@@ -101,12 +101,12 @@ export default async function CodePage({ params }: CodePageProps) {
             ))}
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{entity.title}</BreadcrumbPage>
+              <BreadcrumbPage>{entity.title.replace(/<[^>]*>/g, '')}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <PageHeaderHeading className="mt-4">{entity.title}</PageHeaderHeading>
-        <PageHeaderDescription>{entity.code}</PageHeaderDescription>
+        <PageHeaderHeading className="mt-4">{entity.title.replace(/<[^>]*>/g, '')}</PageHeaderHeading>
+        <p className="text-xl font-mono text-primary pt-2">{entity.code}</p>
         </div>
       </PageHeader>
     <main className="container py-6 space-y-8">

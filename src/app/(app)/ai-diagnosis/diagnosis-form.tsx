@@ -1,6 +1,5 @@
 'use client';
 import { useActionState, useState } from 'react';
-import { useFormStatus } from 'react-dom';
 import {
   getCodeExplanation,
   getDiagnosticSuggestions,
@@ -34,7 +33,7 @@ const initialState = {
 };
 
 function SubmitButton() {
-  const { pending } = useFormStatus();
+  const { pending } = useActionState(getDiagnosticSuggestions, initialState, "diagnostic-suggestions");
   return (
     <Button type="submit" disabled={pending}>
       {pending ? (
@@ -144,7 +143,7 @@ export function DiagnosisForm() {
                     >
                       <Link
                         href={`/code/lookup/${code}`}
-                        className="font-mono text-primary hover:underline"
+                        className="font-mono text-lg text-primary hover:underline"
                       >
                         {code}
                       </Link>

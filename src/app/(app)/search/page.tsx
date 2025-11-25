@@ -151,7 +151,7 @@ function SearchResults({ query }: { query: string }) {
               <CardTitle className="text-lg font-semibold text-primary hover:underline">
                 {result.title}
               </CardTitle>
-              <CardDescription>{result.code}</CardDescription>
+              <CardDescription className="text-lg font-mono text-primary pt-1">{result.code}</CardDescription>
             </Link>
           </CardHeader>
           <CardContent>
