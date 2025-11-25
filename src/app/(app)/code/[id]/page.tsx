@@ -17,28 +17,31 @@ type CodePageProps = {
   params: {
     id: string;
   };
+  searchParams: {
+    lang?: string;
+  }
 };
 
-async function getSimpleEntity(url: string): Promise<{ id: string, title: string } | null> {
+async function getSimpleEntity(url: string, lang: string): Promise<{ id: string, title: string } | null> {
   const entityId = url.split('/').pop();
   if (!entityId) return null;
   try {
-    const entity = await getEntity(entityId);
+    const entity = await getEntity(entityId, lang);
     return entity ? { id: entityId, title: entity.title.replace(/<[^>]*>/g, '') } : null;
   } catch {
     return null;
   }
 }
 
-async function getParentHierarchy(entity: IcdEntity) {
+async function getParentHierarchy(entity: IcdEntity, lang: string) {
   const parents = [];
   if (entity.parent && entity.parent.length > 0) {
     let currentParentUrl = entity.parent[0];
     while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
-      const parent = await getSimpleEntity(currentParentUrl);
+      const parent = await getSimpleEntity(currentParentUrl, lang);
       if (parent) {
         parents.unshift(parent);
-        const parentEntity = await getEntity(parent.id);
+        const parentEntity = await getEntity(parent.id, lang);
         currentParentUrl = parentEntity?.parent[0];
       } else {
         break;
@@ -49,9 +52,9 @@ async function getParentHierarchy(entity: IcdEntity) {
 }
 
 
-export async function generateMetadata({ params }: CodePageProps) {
+export async function generateMetadata({ params, searchParams }: CodePageProps) {
   const entityId = params.id.startsWith('lookup/') ? params.id.substring(7) : params.id;
-  const entity = await getEntity(entityId);
+  const entity = await getEntity(entityId, searchParams.lang);
 
   if (!entity) {
     return {
@@ -65,18 +68,19 @@ export async function generateMetadata({ params }: CodePageProps) {
   };
 }
 
-export default async function CodePage({ params }: CodePageProps) {
+export default async function CodePage({ params, searchParams }: CodePageProps) {
+  const lang = searchParams.lang || 'en';
   // Handle two types of IDs: direct ID (e.g., 12345) and lookup by code (e.g., lookup/RA01.0)
   const entityId = params.id.startsWith('lookup/') ? params.id.substring(7) : params.id;
-  const entity = await getEntity(entityId);
+  const entity = await getEntity(entityId, lang);
 
   if (!entity) {
     notFound();
   }
   
-  const parents = await getParentHierarchy(entity);
+  const parents = await getParentHierarchy(entity, lang);
 
-  const children = entity.child ? (await Promise.all(entity.child.map(getSimpleEntity))).filter(Boolean) as {id: string; title: string}[] : [];
+  const children = entity.child ? (await Promise.all(entity.child.map(url => getSimpleEntity(url, lang)))).filter(Boolean) as {id: string; title: string}[] : [];
 
   return (
     <>

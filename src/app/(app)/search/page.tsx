@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { IcdSearchResult } from '@/lib/types';
+import { useLanguage } from '@/context/language-context';
 
 
 export default function SearchPage() {
@@ -29,10 +30,11 @@ function SearchPageComponent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
   const [suggestions, setSuggestions] = useState<IcdSearchResult[]>([]);
+  const { language } = useLanguage();
 
   const handleSuggestions = async (newQuery: string) => {
     if (newQuery.length > 2) {
-      const results = await searchIcd(newQuery);
+      const results = await searchIcd(newQuery, language);
       setSuggestions(results.slice(0, 5));
     } else {
       setSuggestions([]);
@@ -81,12 +83,13 @@ function SearchResults({ query }: { query: string }) {
   const [results, setResults] = useState<IcdSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   useEffect(() => {
     async function fetchResults() {
       if (query) {
         setLoading(true);
-        const searchResults = await searchIcd(query);
+        const searchResults = await searchIcd(query, language);
         setResults(searchResults);
         setLoading(false);
       } else {
@@ -94,7 +97,7 @@ function SearchResults({ query }: { query: string }) {
       }
     }
     fetchResults();
-  }, [query]);
+  }, [query, language]);
 
   const handleCopy = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
@@ -141,21 +144,19 @@ function SearchResults({ query }: { query: string }) {
           key={`${result.id}-${index}`}
           className="transition-all hover:shadow-md"
         >
-          <CardContent className="p-2 sm:p-4 flex items-center justify-between">
-            <Link href={`/code/${result.id}`} className="flex-1 overflow-hidden group">
-              <div className="flex items-center gap-4">
-                <p className="text-base font-semibold text-blue-600 w-28">{result.code}</p>
-                <h3 className="text-base font-semibold text-primary group-hover:underline truncate">
-                  {result.title}
-                </h3>
+          <CardContent className="p-2 sm:p-4">
+            <Link href={`/code/${result.id}`} className="flex items-center gap-4 group">
+              <p className="text-base font-semibold text-blue-600 w-28">{result.code}</p>
+              <h3 className="text-base font-semibold text-primary group-hover:underline truncate">
+                {result.title}
+              </h3>
+              <div className="ml-auto pl-4">
+                 <Button variant="outline" size="sm" onClick={(e) => { e.preventDefault(); handleCopy(`${result.code} - ${result.title}`, 'Code & Title')}}>
+                  <Copy className="mr-2 h-4 w-4" />
+                  Copy
+                </Button>
               </div>
             </Link>
-            <div className="pl-4">
-               <Button variant="outline" size="sm" onClick={() => handleCopy(`${result.code} - ${result.title}`, 'Code & Title')}>
-                <Copy className="mr-2 h-4 w-4" />
-                Copy
-              </Button>
-            </div>
           </CardContent>
         </Card>
       ))}

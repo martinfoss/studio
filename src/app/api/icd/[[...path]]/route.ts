@@ -62,11 +62,13 @@ async function handler(
     const searchParams = req.nextUrl.search;
     const fullUrl = `${API_BASE_URL}/${icdPath}${searchParams}`;
 
+    const language = req.headers.get('Accept-Language') || 'en';
+
     // Create a new Headers object instead of cloning from the incoming request.
     const headers = new Headers();
     headers.set('Authorization', `Bearer ${token}`);
     headers.set('API-Version', 'v2');
-    headers.set('Accept-Language', 'en');
+    headers.set('Accept-Language', language);
     headers.set('Accept', 'application/json');
 
     const icdResponse = await fetch(fullUrl, {
