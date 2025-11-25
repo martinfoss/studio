@@ -75,7 +75,7 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
             {suggestions.map((suggestion, index) => (
               <li key={`${suggestion.id}-${index}`}>
                 <Link
-                  href={`/search?q=${encodeURIComponent(suggestion.title)}`}
+                  href={`/search?q=${encodeURIComponent(suggestion.title.replace(/<[^>]*>/g, ''))}`}
                   className="block px-4 py-2 text-sm hover:bg-accent"
                   onClick={() => setShowSuggestions(false)}
                 >

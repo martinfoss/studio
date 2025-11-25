@@ -41,13 +41,28 @@ export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
 // Get details for a specific entity
 export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
   try {
-    const data = await internalIcdApiFetch(`/entity/${idOrCode}`);
-    const codeInfo = await internalIcdApiFetch(data.code.substring(data.code.indexOf('/entity')));
+    const entityId = idOrCode.split('/').pop() || idOrCode;
+    const data = await internalIcdApiFetch(`/entity/${entityId}`);
+
+    if(!data) return null;
+
+    // The 'code' property might not exist, so we default to an empty string.
+    let code = data.code || '';
+    
+    // Sometimes the API returns a full URL for the code, we need to fetch it.
+    if (code.startsWith('http')) {
+        try {
+            const codeInfo = await internalIcdApiFetch(code.substring(code.indexOf('/entity')));
+            code = codeInfo.code;
+        } catch (e) {
+            console.error('Could not fetch code info', e);
+        }
+    }
     
     return {
       ...data,
       id: data.id.split('/').pop(),
-      code: codeInfo.code,
+      code: code,
       definition: data.definition?.label || 'No definition available.',
       title: data.title['@value'].replace(/<[^>]*>/g, ''),
     };

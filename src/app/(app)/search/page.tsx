@@ -6,9 +6,6 @@ import Link from 'next/link';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   PageHeader,
@@ -46,7 +43,7 @@ function SearchResults({
       {results.map((result, index) => (
          <Link
          key={`${result.id}-${index}`}
-         href={`/code/${result.id}`}
+         href={`/code/lookup/${result.code}`}
          className="block"
        >
         <Card
