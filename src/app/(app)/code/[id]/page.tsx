@@ -17,31 +17,28 @@ type CodePageProps = {
   params: {
     id: string;
   };
-  searchParams: {
-    lang?: string;
-  }
 };
 
-async function getSimpleEntity(url: string, lang: string): Promise<{ id: string, title: string } | null> {
+async function getSimpleEntity(url: string): Promise<{ id: string, title: string } | null> {
   const entityId = url.split('/').pop();
   if (!entityId) return null;
   try {
-    const entity = await getEntity(entityId, lang);
-    return entity ? { id: entityId, title: entity.title.replace(/<[^>]*>/g, '') } : null;
+    const entity = await getEntity(entityId);
+    return entity ? { id: entityId, title: entity.title } : null;
   } catch {
     return null;
   }
 }
 
-async function getParentHierarchy(entity: IcdEntity, lang: string) {
+async function getParentHierarchy(entity: IcdEntity) {
   const parents = [];
   if (entity.parent && entity.parent.length > 0) {
     let currentParentUrl = entity.parent[0];
     while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
-      const parent = await getSimpleEntity(currentParentUrl, lang);
+      const parent = await getSimpleEntity(currentParentUrl);
       if (parent) {
         parents.unshift(parent);
-        const parentEntity = await getEntity(parent.id, lang);
+        const parentEntity = await getEntity(parent.id);
         currentParentUrl = parentEntity?.parent[0];
       } else {
         break;
@@ -52,9 +49,9 @@ async function getParentHierarchy(entity: IcdEntity, lang: string) {
 }
 
 
-export async function generateMetadata({ params, searchParams }: CodePageProps) {
+export async function generateMetadata({ params }: CodePageProps) {
   const entityId = params.id.startsWith('lookup/') ? params.id.substring(7) : params.id;
-  const entity = await getEntity(entityId, searchParams.lang);
+  const entity = await getEntity(entityId);
 
   if (!entity) {
     return {
@@ -63,24 +60,23 @@ export async function generateMetadata({ params, searchParams }: CodePageProps) 
   }
 
   return {
-    title: `${entity.code} - ${entity.title.replace(/<[^>]*>/g, '')}`,
+    title: `${entity.code} - ${entity.title}`,
     description: entity.definition,
   };
 }
 
-export default async function CodePage({ params, searchParams }: CodePageProps) {
-  const lang = searchParams.lang || 'en';
+export default async function CodePage({ params }: CodePageProps) {
   // Handle two types of IDs: direct ID (e.g., 12345) and lookup by code (e.g., lookup/RA01.0)
   const entityId = params.id.startsWith('lookup/') ? params.id.substring(7) : params.id;
-  const entity = await getEntity(entityId, lang);
+  const entity = await getEntity(entityId);
 
   if (!entity) {
     notFound();
   }
   
-  const parents = await getParentHierarchy(entity, lang);
+  const parents = await getParentHierarchy(entity);
 
-  const children = entity.child ? (await Promise.all(entity.child.map(url => getSimpleEntity(url, lang)))).filter(Boolean) as {id: string; title: string}[] : [];
+  const children = entity.child ? (await Promise.all(entity.child.map(url => getSimpleEntity(url)))).filter(Boolean) as {id: string; title: string}[] : [];
 
   return (
     <>
@@ -105,11 +101,11 @@ export default async function CodePage({ params, searchParams }: CodePageProps) 
             ))}
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{entity.title.replace(/<[^>]*>/g, '')}</BreadcrumbPage>
+              <BreadcrumbPage>{entity.title}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <PageHeaderHeading className="mt-4">{entity.title.replace(/<[^>]*>/g, '')}</PageHeaderHeading>
+        <PageHeaderHeading className="mt-4">{entity.title}</PageHeaderHeading>
         <p className="text-xl font-mono text-primary pt-2">{entity.code}</p>
         </div>
       </PageHeader>

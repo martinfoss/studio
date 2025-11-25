@@ -20,7 +20,6 @@ import { Lightbulb, Loader2, Network, Sparkles, Users } from 'lucide-react';
 import { getCodeExplanation } from '../../ai-diagnosis/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
-import { useLanguage } from '@/context/language-context';
 
 type CodeDetailsProps = {
   entity: IcdEntity;
@@ -31,7 +30,6 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
   const [explanation, setExplanation] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { language } = useLanguage();
 
   const handleExplain = async () => {
     setIsLoading(true);
@@ -70,7 +68,7 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
                   {childrenList.map((child) => (
                     <li key={child.id}>
                       <Link
-                        href={`/code/${child.id}?lang=${language}`}
+                        href={`/code/${child.id}`}
                         className="text-primary hover:underline"
                       >
                         {child.title}

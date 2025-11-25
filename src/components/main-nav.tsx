@@ -3,32 +3,19 @@
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useLanguage } from '@/context/language-context';
 
 export function MainNav() {
   const pathname = usePathname();
-  const { language } = useLanguage();
-
-  const translations = {
-    en: {
-      search: 'Search',
-      aiDiagnosis: 'AI Diagnosis',
-    },
-    no: {
-      search: 'Søk',
-      aiDiagnosis: 'AI-diagnose',
-    },
-  };
 
   const menuItems = [
     {
       href: '/search',
-      label: translations[language].search,
+      label: 'Search',
       isActive: pathname.startsWith('/search'),
     },
     {
       href: '/ai-diagnosis',
-      label: translations[language].aiDiagnosis,
+      label: 'AI Diagnosis',
       isActive: pathname.startsWith('/ai-diagnosis'),
     },
   ];

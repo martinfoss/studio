@@ -24,7 +24,6 @@ export const metadata: Metadata = {
 type SearchPageProps = {
   searchParams: {
     q?: string;
-    lang?: string;
   };
 };
 
@@ -75,11 +74,10 @@ function SearchResults({
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const query = searchParams.q || '';
-  const lang = searchParams.lang || 'en';
   let results: IcdSearchResult[] = [];
 
   if (query) {
-    results = await searchIcd(query, lang);
+    results = await searchIcd(query);
   }
 
   return (

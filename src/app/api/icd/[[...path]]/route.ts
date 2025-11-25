@@ -62,7 +62,7 @@ async function handler(
     const searchParams = req.nextUrl.search;
     const fullUrl = `${API_BASE_URL}/${icdPath}${searchParams}`;
 
-    const language = req.headers.get('Accept-Language') || 'en';
+    const language = 'en';
 
     // Create a new Headers object instead of cloning from the incoming request.
     const headers = new Headers();

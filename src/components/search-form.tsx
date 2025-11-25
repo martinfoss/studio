@@ -8,7 +8,6 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { searchIcd } from '@/lib/icd-api';
 import { IcdSearchResult } from '@/lib/types';
 import Link from 'next/link';
-import { useLanguage } from '@/context/language-context';
 
 export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
   const router = useRouter();
@@ -17,7 +16,6 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
   const [suggestions, setSuggestions] = useState<IcdSearchResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchParams = useSearchParams();
-  const { language } = useLanguage();
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -38,7 +36,7 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
 
   useEffect(() => {
     if (debouncedQuery.length > 2) {
-      searchIcd(debouncedQuery, language).then((results) => {
+      searchIcd(debouncedQuery).then((results) => {
         setSuggestions(results.slice(0, 5));
         setShowSuggestions(true);
       });
@@ -46,7 +44,7 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
       setSuggestions([]);
       setShowSuggestions(false);
     }
-  }, [debouncedQuery, language]);
+  }, [debouncedQuery]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,14 +75,14 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
             {suggestions.map((suggestion, index) => (
               <li key={`${suggestion.id}-${index}`}>
                 <Link
-                  href={`/search?q=${encodeURIComponent(suggestion.title.replace(/<[^>]*>/g, ''))}`}
+                  href={`/search?q=${encodeURIComponent(suggestion.title)}`}
                   className="block px-4 py-2 text-sm hover:bg-accent"
                   onClick={() => setShowSuggestions(false)}
                 >
                   <span className="font-mono text-primary mr-2">
                     {suggestion.code}
                   </span>
-                  {suggestion.title.replace(/<[^>]*>/g, '')}
+                  {suggestion.title}
                 </Link>
               </li>
             ))}
