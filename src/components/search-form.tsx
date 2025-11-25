@@ -69,14 +69,14 @@ export function SearchForm({ initialQuery, onQueryChange, suggestions }: SearchF
             {suggestions.map((suggestion) => (
               <li key={suggestion.id}>
                 <Link
-                  href={`/search?q=${encodeURIComponent(suggestion.title)}`}
+                  href={`/search?q=${encodeURIComponent(suggestion.title.replace(/<[^>]*>/g, ''))}`}
                   className="block px-4 py-2 text-sm hover:bg-accent"
                   onClick={() => {
-                    setQuery(suggestion.title);
+                    setQuery(suggestion.title.replace(/<[^>]*>/g, ''));
                     setShowSuggestions(false);
                   }}
                 >
-                  {suggestion.title} <span className="text-muted-foreground">{suggestion.code}</span>
+                  {suggestion.title.replace(/<[^>]*>/g, '')} <span className="text-muted-foreground">{suggestion.code}</span>
                 </Link>
               </li>
             ))}

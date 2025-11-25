@@ -101,10 +101,11 @@ function SearchResults({ query }: { query: string }) {
   }, [query]);
 
   const handleCopy = (code: string, title: string) => {
-    navigator.clipboard.writeText(`${code} - ${title}`);
+    const cleanTitle = title.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(`${code} - ${cleanTitle}`);
     toast({
       title: 'Copied to clipboard!',
-      description: `${code} - ${title}`,
+      description: `${code} - ${cleanTitle}`,
     });
   };
 
@@ -148,7 +149,7 @@ function SearchResults({ query }: { query: string }) {
           <CardHeader>
             <Link href={`/code/${result.id}`} className="block">
               <CardTitle className="text-lg font-semibold text-primary hover:underline">
-                {result.title}
+                {result.title.replace(/<[^>]*>/g, '')}
               </CardTitle>
               <CardDescription>{result.code}</CardDescription>
             </Link>

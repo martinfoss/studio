@@ -29,7 +29,7 @@ export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
   return data.destinationEntities.map((entity: any) => ({
     id: entity.id.split('/').pop(),
     code: entity.theCode,
-    title: entity.title.replace(/<[/]?em>/g, ''), // Strip <em> tags from title
+    title: entity.title.replace(/<[^>]*>/g, ''), // Strip all HTML tags from title
     definition: entity.definition,
   }));
 }
