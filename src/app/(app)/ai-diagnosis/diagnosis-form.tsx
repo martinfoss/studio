@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import {
   getCodeExplanation,
   getDiagnosticSuggestions,
@@ -53,7 +53,7 @@ function SubmitButton() {
 }
 
 export function DiagnosisForm() {
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     // @ts-ignore
     getDiagnosticSuggestions,
     initialState
