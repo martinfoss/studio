@@ -90,7 +90,7 @@ export default async function CodePage({ params, searchParams }: CodePageProps) 
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/search">Search</Link>
+                <Link href="/">Home</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {parents.map((parent) => (
