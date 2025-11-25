@@ -32,6 +32,7 @@ async function getAccessToken() {
         client_secret: clientSecret,
         scope: 'icdapi_access',
       }),
+      cache: 'no-store', // Prevent caching of the token request
     });
 
     if (!res.ok) {
