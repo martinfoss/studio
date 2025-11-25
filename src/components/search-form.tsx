@@ -66,8 +66,8 @@ export function SearchForm({ initialQuery, onQueryChange, suggestions }: SearchF
       {showSuggestions && suggestions.length > 0 && (
         <div className="absolute top-full mt-2 w-full rounded-md border bg-card text-card-foreground shadow-lg z-10">
           <ul className="py-2">
-            {suggestions.map((suggestion) => (
-              <li key={suggestion.id}>
+            {suggestions.map((suggestion, index) => (
+              <li key={`${suggestion.id}-${index}`}>
                 <Link
                   href={`/search?q=${encodeURIComponent(suggestion.title.replace(/<[^>]*>/g, ''))}`}
                   className="block px-4 py-2 text-sm hover:bg-accent"
