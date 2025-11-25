@@ -141,15 +141,15 @@ function SearchResults({ query }: { query: string }) {
 
   return (
     <div className="mt-6 space-y-4">
-      {results.map((result) => (
+      {results.map((result, index) => (
         <Card
-          key={result.id}
+          key={`${result.id}-${index}`}
           className="transition-all hover:shadow-md"
         >
           <CardHeader>
             <Link href={`/code/${result.id}`} className="block">
               <CardTitle className="text-lg font-semibold text-primary hover:underline">
-                {result.title.replace(/<[^>]*>/g, '')}
+                {result.title}
               </CardTitle>
               <CardDescription>{result.code}</CardDescription>
             </Link>
