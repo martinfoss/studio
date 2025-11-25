@@ -36,6 +36,8 @@ async function getAccessToken() {
     });
 
     if (!res.ok) {
+      const errorText = await res.text();
+      console.error(`Failed to fetch token: ${res.statusText}`, errorText);
       throw new Error(`Failed to fetch token: ${res.statusText}`);
     }
 
@@ -60,14 +62,12 @@ async function handler(
     const searchParams = req.nextUrl.search;
     const fullUrl = `${API_BASE_URL}/${icdPath}${searchParams}`;
 
-    const headers = new Headers(req.headers);
+    // Create a new Headers object instead of cloning from the incoming request.
+    const headers = new Headers();
     headers.set('Authorization', `Bearer ${token}`);
     headers.set('API-Version', 'v2');
     headers.set('Accept-Language', 'en');
     headers.set('Accept', 'application/json');
-    
-    // Remove host header to avoid issues with proxying
-    headers.delete('host');
 
     const icdResponse = await fetch(fullUrl, {
       headers: headers,
