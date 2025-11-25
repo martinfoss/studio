@@ -5,10 +5,6 @@ import { searchIcd } from '@/lib/icd-api';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import { SearchForm } from '@/components/search-form';
 import { Suspense, useEffect, useState } from 'react';
@@ -140,31 +136,28 @@ function SearchResults({ query }: { query: string }) {
   }
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-6 space-y-2">
       {results.map((result, index) => (
         <Card
           key={`${result.id}-${index}`}
           className="transition-all hover:shadow-md"
         >
-          <CardHeader>
-            <Link href={`/code/${result.id}`} className="block">
-              <CardTitle className="text-lg font-semibold text-primary hover:underline">
-                {result.title}
-              </CardTitle>
-              <CardDescription className="text-lg font-mono text-primary pt-1">{result.code}</CardDescription>
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {result.definition}
-            </p>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div className="flex-1 overflow-hidden">
+              <Link href={`/code/${result.id}`} className="block group">
+                <h3 className="text-base font-semibold text-primary group-hover:underline truncate">
+                  {result.title}
+                </h3>
+                <p className="text-lg font-mono text-primary/80 pt-1">{result.code}</p>
+              </Link>
+            </div>
+            <div className="pl-4">
+              <Button variant="outline" size="sm" onClick={() => handleCopy(result.code, result.title)}>
+                <Copy className="mr-2 h-4 w-4" />
+                Copy
+              </Button>
+            </div>
           </CardContent>
-          <CardFooter className="justify-end">
-            <Button variant="outline" size="sm" onClick={() => handleCopy(result.code, result.title)}>
-              <Copy className="mr-2 h-4 w-4" />
-              Copy
-            </Button>
-          </CardFooter>
         </Card>
       ))}
     </div>
