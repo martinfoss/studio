@@ -33,8 +33,7 @@ const initialState = {
 };
 
 function SubmitButton() {
-  // @ts-ignore TODO: Fix useActionState type
-  const { pending } = useActionState(getDiagnosticSuggestions, initialState, "diagnostic-suggestions");
+  const { pending } = useActionState(getDiagnosticSuggestions, initialState);
   return (
     <Button type="submit" disabled={pending}>
       {pending ? (
@@ -54,7 +53,6 @@ function SubmitButton() {
 
 export function DiagnosisForm() {
   const [state, formAction] = useActionState(
-    // @ts-ignore
     getDiagnosticSuggestions,
     initialState
   );
