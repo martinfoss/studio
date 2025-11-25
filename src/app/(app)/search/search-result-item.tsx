@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { IcdSearchResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Check, Clipboard, ChevronRight, ArrowRight } from 'lucide-react';
 import {
@@ -13,6 +13,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 type SearchResultItemProps = {
   result: IcdSearchResult;
