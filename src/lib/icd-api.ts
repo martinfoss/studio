@@ -1,12 +1,27 @@
 import { IcdEntity, IcdSearchResult } from './types';
 
+function getBaseUrl() {
+  if (typeof window !== 'undefined') {
+    // browser should use relative url
+    return '';
+  }
+  if (process.env.VERCEL_URL) {
+    // vercel
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  // assume localhost
+  return `http://localhost:${process.env.PORT ?? 9002}`;
+}
+
+
 // This is the new base URL for our internal API route
 const API_BASE_URL = '/api/icd';
 
 async function internalIcdApiFetch(endpoint: string) {
+  const baseUrl = getBaseUrl();
   // We're now fetching from our own API route.
   // The API route will handle authentication and forwarding to the actual ICD API.
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const res = await fetch(`${baseUrl}${API_BASE_URL}${endpoint}`, {
     // We can cache the results of our internal API calls.
     next: { revalidate: 3600 * 24 }, // Cache API responses for a day
   });
