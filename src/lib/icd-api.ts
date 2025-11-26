@@ -111,3 +111,35 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
     return null;
   }
 }
+
+// Get the root entities (chapters)
+export async function getRootEntities(): Promise<IcdEntity[]> {
+  const data = await internalIcdApiFetch('/release/11/2024-01/mms');
+  if (!data || !data.child) {
+    return [];
+  }
+  
+  const chapterPromises = data.child.map((url: string) => {
+    const id = url.split('/').pop();
+    return getEntity(id);
+  });
+  
+  const chapters = await Promise.all(chapterPromises);
+  return chapters.filter(Boolean) as IcdEntity[];
+}
+
+// Get children for a specific entity ID
+export async function getEntityChildren(entityId: string): Promise<IcdEntity[]> {
+  const data = await internalIcdApiFetch(`/entity/${entityId}`);
+  if (!data || !data.child) {
+    return [];
+  }
+
+  const childrenPromises = data.child.map((url: string) => {
+    const id = url.split('/').pop();
+    return getEntity(id);
+  });
+
+  const children = await Promise.all(childrenPromises);
+  return children.filter(Boolean) as IcdEntity[];
+}

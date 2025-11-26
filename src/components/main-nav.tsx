@@ -12,7 +12,12 @@ export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
     {
       href: '/search',
       label: 'Search',
-      isActive: pathname.startsWith('/search'),
+      isActive: pathname === '/search',
+    },
+    {
+      href: '/browse',
+      label: 'Browse',
+      isActive: pathname.startsWith('/browse'),
     },
     {
       href: '/ai-diagnosis',
@@ -29,7 +34,7 @@ export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
           href={item.href}
           className={cn(
             'w-full md:w-auto transition-colors hover:text-foreground/80 py-2 md:py-0',
-            item.isActive ? 'text-foreground' : 'text-foreground/60'
+            item.isActive ? 'text-foreground font-semibold' : 'text-foreground/60'
           )}
         >
           {item.label}
@@ -46,8 +51,8 @@ export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
             <Link
               href={item.href}
               className={cn(
-                'w-full transition-colors hover:text-foreground/80 py-2',
-                item.isActive ? 'text-foreground' : 'text-foreground/60'
+                'w-full transition-colors hover:text-foreground/80 py-2 text-lg',
+                item.isActive ? 'text-primary font-semibold' : 'text-foreground/70'
               )}
             >
               {item.label}
