@@ -24,8 +24,10 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
   const { toast } = useToast();
   const [isCopied, setIsCopied] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [description, setDescription] = useState(result.description);
+  // We'll use a more specific state to track the full description
+  const [detailedDescription, setDetailedDescription] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation(); // prevent collapsible from toggling
@@ -40,25 +42,26 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
   };
 
   useEffect(() => {
-    // Only fetch if the panel is opened and we haven't fetched a real description yet.
-    if (isOpen && description === 'No description available.') {
+    // Fetch only if the panel is opened and we haven't fetched the description yet.
+    if (isOpen && !detailedDescription && !isLoading && !error) {
       setIsLoading(true);
       getEntity(result.id)
         .then((entity) => {
           if (entity && entity.description && entity.description !== 'No description available.') {
-            setDescription(entity.description);
+            setDetailedDescription(entity.description);
           } else {
-            setDescription('No detailed description is available for this code.');
+            // Set a more specific message if no detailed description is found
+            setDetailedDescription('No detailed description is available for this code.');
           }
         })
         .catch(() => {
-          setDescription('Could not load the description at this time.');
+          setError('Could not load the description at this time.');
         })
         .finally(() => {
           setIsLoading(false);
         });
     }
-  }, [isOpen, result.id, description]);
+  }, [isOpen, result.id, detailedDescription, isLoading, error]);
 
 
   return (
@@ -118,7 +121,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {description}
+                {error || detailedDescription}
               </p>
             )}
             <div className="flex justify-end">
