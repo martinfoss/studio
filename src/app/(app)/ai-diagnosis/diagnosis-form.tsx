@@ -1,3 +1,4 @@
+
 'use client';
 import { useActionState, useState, useRef, useEffect } from 'react';
 import {
@@ -16,7 +17,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Lightbulb, Loader2, Sparkles, Terminal } from 'lucide-react';
+import { Lightbulb, Loader2, Sparkles, Terminal, Clipboard, Check } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,50 @@ const initialState: DiagnosticSuggestionState = {
   reasoning: '',
   error: null,
 };
+
+function SuggestedCodeItem({ code, onExplain }: { code: string; onExplain: (code: string) => void; }) {
+  const [isCopied, setIsCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  return (
+    <li className="flex items-center justify-between rounded-md border p-3">
+      <Link
+        href={`/code/lookup/${code}`}
+        className="text-lg text-primary hover:underline font-sans" // Removed font-mono
+      >
+        {code}
+      </Link>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleCopy}
+          aria-label="Copy code"
+        >
+          {isCopied ? (
+            <Check className="h-4 w-4 text-green-600" />
+          ) : (
+            <Clipboard className="h-4 w-4" />
+          )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onExplain(code)}
+        >
+          <Lightbulb className="mr-2 h-4 w-4" />
+          Explain
+        </Button>
+      </div>
+    </li>
+  );
+}
+
 
 export function DiagnosisForm() {
   const [state, formAction, isPending] = useActionState(
@@ -143,35 +188,16 @@ export function DiagnosisForm() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div>
-              <h3 className="font-semibold mb-2">Reasoning</h3>
-              <p className="text-muted-foreground text-sm">{state.reasoning}</p>
-            </div>
-            <div>
+             <div>
               <h3 className="font-semibold mb-2">Suggested Codes</h3>
               {state.suggestedIcd11Codes && state.suggestedIcd11Codes.length > 0 ? (
                 <ul className="space-y-2">
                   {state.suggestedIcd11Codes.map((code: string) => (
-                    <li
+                    <SuggestedCodeItem
                       key={code}
-                      className="flex items-center justify-between rounded-md border p-3"
-                    >
-                      <Link
-                        href={`/code/lookup/${code}`}
-                        className="font-mono text-lg text-primary hover:underline"
-                      >
-                        {code}
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleExplainCode(code)}
-                        disabled={isExplanationLoading}
-                      >
-                         <Lightbulb className="mr-2 h-4 w-4" />
-                        Explain
-                      </Button>
-                    </li>
+                      code={code}
+                      onExplain={handleExplainCode}
+                    />
                   ))}
                 </ul>
               ) : (
@@ -181,25 +207,43 @@ export function DiagnosisForm() {
                 </p>
               )}
             </div>
+            <div>
+              <h3 className="font-semibold mb-2">Reasoning</h3>
+              <p className="text-muted-foreground text-sm">{state.reasoning}</p>
+            </div>
           </CardContent>
         </Card>
       )}
 
       <Dialog
-        open={!!explanation}
-        onOpenChange={(open) => !open && setExplanation(null)}
+        open={!!explanation || isExplanationLoading}
+        onOpenChange={(open) => {
+          if (!open) {
+            setExplanation(null);
+            setIsExplanationLoading(false);
+          }
+        }}
       >
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Explanation for {explanation?.code}</DialogTitle>
-            <DialogDescription>
-              This is an AI-generated explanation and should be used for
-              informational purposes only.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4 text-sm text-muted-foreground">
-            {explanation?.text}
-          </div>
+            {isExplanationLoading ? (
+              <div className="flex flex-col items-center justify-center p-8 gap-4">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <p className="text-muted-foreground">Generating explanation...</p>
+              </div>
+            ) : (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Explanation for {explanation?.code}</DialogTitle>
+                  <DialogDescription>
+                    This is an AI-generated explanation and should be used for
+                    informational purposes only.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 text-sm text-muted-foreground">
+                  {explanation?.text}
+                </div>
+              </>
+            )}
         </DialogContent>
       </Dialog>
     </>
