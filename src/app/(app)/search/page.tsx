@@ -1,79 +1,26 @@
 
-
-'use client';
-
-import { useState, useEffect, useTransition } from 'react';
-import type { IcdSearchResult } from '@/lib/types';
-import { searchIcd } from '@/lib/icd-api';
-import { SearchForm } from '@/components/search-form';
+import { Suspense } from 'react';
 import {
   PageHeader,
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/page-header';
-import { SearchResultItem } from './search-result-item';
-import { useSearchParams } from 'next/navigation';
-import { useDebounce } from '@/hooks/use-debounce';
-import { Loader2 } from 'lucide-react';
+import { SearchPageClient } from './search-page-client';
+import { Skeleton } from '@/components/ui/skeleton';
 
-function SearchResults({
-  results,
-  query,
-  isLoading,
-}: {
-  results: IcdSearchResult[];
-  query: string;
-  isLoading: boolean;
-}) {
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center mt-8">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (results.length === 0 && query) {
-    return (
-      <div className="text-center text-muted-foreground mt-8">
-        No results found for &quot;{query}&quot;.
-      </div>
-    );
-  }
+function SearchPageSkeleton() {
   return (
-    <div className="mt-6 space-y-2">
-      {results.map((result, index) => (
-        <SearchResultItem key={`${result.id}-${index}`} result={result} />
-      ))}
-    </div>
-  );
+    <main className="container py-6">
+       <div className="mt-6 space-y-2">
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    </main>
+  )
 }
 
 export default function SearchPage() {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-  
-  const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<IcdSearchResult[]>([]);
-  const [isPending, startTransition] = useTransition();
-
-  const debouncedQuery = useDebounce(query, 300);
-
-  useEffect(() => {
-    if (debouncedQuery && debouncedQuery.length > 2) {
-      startTransition(async () => {
-        const searchResults = await searchIcd(debouncedQuery);
-        setResults(searchResults);
-      });
-    } else {
-      setResults([]);
-    }
-  }, [debouncedQuery]);
-
-  useEffect(() => {
-    setQuery(initialQuery);
-  }, [initialQuery]);
-
   return (
     <>
       <PageHeader className="text-center">
@@ -82,12 +29,14 @@ export default function SearchPage() {
           Find any ICD-11 code by searching for keywords.
         </PageHeaderDescription>
         <div className="mt-6 mx-auto max-w-lg">
-          <SearchForm initialQuery={query} onQueryChange={setQuery} />
+          <Suspense>
+             <SearchPageClient />
+          </Suspense>
         </div>
       </PageHeader>
-      <main className="container py-6">
-        <SearchResults results={results} query={debouncedQuery} isLoading={isPending} />
-      </main>
+      <Suspense fallback={<SearchPageSkeleton />}>
+        <SearchPageClient />
+      </Suspense>
     </>
   );
 }
