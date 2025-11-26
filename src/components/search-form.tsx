@@ -1,57 +1,44 @@
+
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { useDebounce } from '@/hooks/use-debounce';
-import { searchIcd } from '@/lib/icd-api';
-import { IcdSearchResult } from '@/lib/types';
-import Link from 'next/link';
 
-export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
+export function SearchForm({
+  initialQuery = '',
+  onQueryChange,
+}: {
+  initialQuery?: string;
+  onQueryChange: (query: string) => void;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
-  const debouncedQuery = useDebounce(query, 300);
-  const [suggestions, setSuggestions] = useState<IcdSearchResult[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const searchParams = useSearchParams();
-
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+    setQuery(initialQuery);
+  }, [initialQuery]);
 
-  useEffect(() => {
-    if (debouncedQuery.length > 2) {
-      searchIcd(debouncedQuery).then((results) => {
-        setSuggestions(results.slice(0, 5));
-        setShowSuggestions(true);
-      });
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuery = e.target.value;
+    setQuery(newQuery);
+    onQueryChange(newQuery);
+    
+    // Update URL without reloading the page
+    const params = new URLSearchParams(window.location.search);
+    if (newQuery) {
+      params.set('q', newQuery);
     } else {
-      setSuggestions([]);
-      setShowSuggestions(false);
+      params.delete('q');
     }
-  }, [debouncedQuery]);
-
+    router.replace(`/search?${params.toString()}`, { scroll: false });
+  };
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams(searchParams);
-    params.set('q', query);
-    router.push(`/search?${params.toString()}`);
-    setShowSuggestions(false);
+    // The parent component handles the search now, so we just prevent default
   };
 
   return (
@@ -64,31 +51,10 @@ export function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
             placeholder="Search for codes or terms..."
             className="w-full pl-10"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => query.length > 2 && setShowSuggestions(true)}
+            onChange={handleChange}
           />
         </div>
       </form>
-      {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full mt-2 w-full rounded-md border bg-card text-card-foreground shadow-lg z-10">
-          <ul className="py-2">
-            {suggestions.map((suggestion, index) => (
-              <li key={`${suggestion.id}-${index}`}>
-                <Link
-                  href={`/search?q=${encodeURIComponent(suggestion.title.replace(/<[^>]*>/g, ''))}`}
-                  className="block px-4 py-2 text-sm hover:bg-accent"
-                  onClick={() => setShowSuggestions(false)}
-                >
-                  <span className="font-mono text-primary mr-2">
-                    {suggestion.code}
-                  </span>
-                  {suggestion.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }
