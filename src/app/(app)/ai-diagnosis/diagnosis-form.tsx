@@ -29,6 +29,7 @@ import Link from 'next/link';
 
 type SuggestedDiagnosis = {
   code: string;
+  title: string;
   confidence: number;
 };
 
@@ -61,12 +62,12 @@ function SuggestedCodeItem({
 
   return (
     <li className="flex items-center justify-between rounded-md border p-3">
-      <div className='flex flex-col gap-1'>
+      <div className='flex flex-col gap-1 flex-1 min-w-0'>
          <Link
           href={`/code/lookup/${diagnosis.code}`}
-          className="text-lg text-primary hover:underline font-sans"
+          className="text-primary hover:underline font-sans"
         >
-          {diagnosis.code}
+          <span className="font-semibold">{diagnosis.code}</span> - <span className='truncate'>{diagnosis.title}</span>
         </Link>
         <p className="text-sm text-muted-foreground">
             Confidence: {(diagnosis.confidence * 100).toFixed(0)}%

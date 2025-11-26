@@ -24,6 +24,7 @@ const DiagnosticSuggestionOutputSchema = z.object({
     .array(
       z.object({
         code: z.string().describe('The suggested ICD-11 code.'),
+        title: z.string().describe('The title for the suggested ICD-11 code.'),
         confidence: z
           .number()
           .describe(
@@ -31,7 +32,7 @@ const DiagnosticSuggestionOutputSchema = z.object({
           ),
       })
     )
-    .describe('An array of suggested diagnoses with codes and confidence scores.'),
+    .describe('An array of suggested diagnoses with codes, titles, and confidence scores.'),
   reasoning: z
     .string()
     .describe('The reasoning behind the suggested ICD-11 codes.'),
@@ -50,8 +51,9 @@ const diagnosticSuggestionPrompt = ai.definePrompt({
 
   Analyze the provided patient symptoms to identify potential diagnoses. For each potential diagnosis, provide:
   1. The corresponding ICD-11 code.
-  2. A confidence score from 0.0 to 1.0, representing how certain you are about the suggestion.
-  3. Explain the reasoning behind your suggestions.
+  2. The official title for that ICD-11 code.
+  3. A confidence score from 0.0 to 1.0, representing how certain you are about the suggestion.
+  4. Explain the reasoning behind your suggestions.
 
   Patient Symptoms: {{{patientSymptoms}}}
 
