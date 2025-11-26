@@ -77,7 +77,7 @@ export default function SearchPage() {
   return (
     <>
       <PageHeader className="text-center">
-        <PageHeaderHeading>Martins ICD-11 sandbox</PageHeaderHeading>
+        <PageHeaderHeading>ICD-11 Code Search</PageHeaderHeading>
         <PageHeaderDescription>
           Find any ICD-11 code by searching for keywords.
         </PageHeaderDescription>
