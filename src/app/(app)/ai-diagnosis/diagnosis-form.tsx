@@ -38,27 +38,8 @@ const initialState: DiagnosticSuggestionState = {
   error: null,
 };
 
-function SubmitButton({ formInvalid }: { formInvalid: boolean }) {
-  const [state, formAction, pending] = useActionState(getDiagnosticSuggestions, initialState);
-  return (
-    <Button type="submit" disabled={pending || formInvalid}>
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Analyzing...
-        </>
-      ) : (
-        <>
-          <Sparkles className="mr-2 h-4 w-4" />
-          Suggest Diagnosis
-        </>
-      )}
-    </Button>
-  );
-}
-
 export function DiagnosisForm() {
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     getDiagnosticSuggestions,
     initialState
   );
@@ -128,7 +109,7 @@ export function DiagnosisForm() {
                 />
               </div>
             </div>
-            {isFormInvalid && (
+            {isFormInvalid && !isPending && (
               <Alert variant="destructive" className="mt-4">
                 <Terminal className="h-4 w-4" />
                 <AlertDescription>
@@ -138,9 +119,18 @@ export function DiagnosisForm() {
             )}
           </CardContent>
           <CardFooter className="flex justify-end">
-            <Button type="submit" disabled={isFormInvalid}>
-              <Sparkles className="mr-2 h-4 w-4" />
-              Suggest Diagnosis
+             <Button type="submit" disabled={isPending || isFormInvalid}>
+              {isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Suggest Diagnosis
+                </>
+              )}
             </Button>
           </CardFooter>
         </form>
