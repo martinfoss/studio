@@ -11,7 +11,6 @@ export async function getDiagnosticSuggestions(
 ) {
   const input: DiagnosticSuggestionInput = {
     patientSymptoms: formData.get('patientSymptoms') as string,
-    labResults: formData.get('labResults') as string,
   };
 
   try {

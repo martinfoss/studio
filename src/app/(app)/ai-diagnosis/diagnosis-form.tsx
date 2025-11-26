@@ -57,8 +57,7 @@ export function DiagnosisForm() {
     if (form) {
       const formData = new FormData(form);
       const patientSymptoms = formData.get('patientSymptoms') as string;
-      const labResults = formData.get('labResults') as string;
-      setIsFormInvalid(!patientSymptoms?.trim() && !labResults?.trim());
+      setIsFormInvalid(!patientSymptoms?.trim());
     }
   };
   
@@ -99,21 +98,12 @@ export function DiagnosisForm() {
                   rows={4}
                 />
               </div>
-              <div className="flex flex-col space-y-2">
-                <Label htmlFor="labResults">Lab Results</Label>
-                <Textarea
-                  id="labResults"
-                  name="labResults"
-                  placeholder="e.g., White blood cell count: 15,000/mcL, Chest X-ray: shows consolidation in the left lower lobe..."
-                  rows={4}
-                />
-              </div>
             </div>
             {isFormInvalid && !isPending && (
               <Alert variant="destructive" className="mt-4">
                 <Terminal className="h-4 w-4" />
                 <AlertDescription>
-                  Please fill out at least one of the fields to get a suggestion.
+                  Please fill out the patient symptoms field to get a suggestion.
                 </AlertDescription>
               </Alert>
             )}
