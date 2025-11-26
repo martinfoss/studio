@@ -34,23 +34,27 @@ async function getSimpleEntity(url: string): Promise<{ id: string, title: string
 
 async function getParentHierarchy(entity: IcdEntity) {
   const parents = [];
-  if (entity.parent && entity.parent.length > 0) {
-    let currentParentUrl = entity.parent[0];
-    while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
-      const parentId = currentParentUrl.split('/').pop();
+  let currentEntity: IcdEntity | null = entity;
+
+  // Stop if we've found 5 parents or if the current entity has no parent.
+  while (currentEntity && currentEntity.parent && currentEntity.parent.length > 0 && parents.length < 5) {
+      const parentUrl = currentEntity.parent[0];
+      const parentId = parentUrl.split('/').pop();
+
       if (!parentId) break;
 
       const parentEntity = await getEntity(parentId);
       if (parentEntity) {
-        parents.unshift({ id: parentEntity.id, title: parentEntity.title });
-        currentParentUrl = parentEntity?.parent?.[0];
+          parents.unshift({ id: parentEntity.id, title: parentEntity.title });
+          currentEntity = parentEntity;
       } else {
-        break;
+          // If a parent can't be fetched, stop traversing.
+          break;
       }
-    }
   }
   return parents;
 }
+
 
 export async function generateMetadata({ params }: CodePageProps) {
   // Handle two types of IDs: direct ID (e.g., 12345) and lookup by code (e.g., lookup/RA01.0)
