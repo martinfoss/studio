@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { IcdSearchResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Check, Clipboard, ChevronRight, ArrowRight } from 'lucide-react';
+import { Check, Clipboard, ChevronRight, ArrowRight, Loader2 } from 'lucide-react';
 import {
   Collapsible,
   CollapsibleContent,
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import { getEntity } from '@/lib/icd-api';
 
 type SearchResultItemProps = {
   result: IcdSearchResult;
@@ -23,6 +24,8 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
   const { toast } = useToast();
   const [isCopied, setIsCopied] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [description, setDescription] = useState(result.description);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation(); // prevent collapsible from toggling
@@ -35,6 +38,27 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
+
+  useEffect(() => {
+    if (isOpen && (!description || description === 'No description available.')) {
+      setIsLoading(true);
+      getEntity(result.id)
+        .then((entity) => {
+          if (entity && entity.description) {
+            setDescription(entity.description);
+          } else {
+            setDescription('No description available for this code.');
+          }
+        })
+        .catch(() => {
+          setDescription('Could not load description.');
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+  }, [isOpen, result.id, description]);
+
 
   return (
     <Collapsible
@@ -86,9 +110,16 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
         <CollapsibleContent>
           <div className="px-4 pb-4 space-y-4">
             <Separator />
-            <p className="text-sm text-muted-foreground">
-              {result.description || 'No description available.'}
-            </p>
+             {isLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading description...
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {description || 'No description available.'}
+              </p>
+            )}
             <div className="flex justify-end">
               <Button asChild variant="link" size="sm">
                 <Link href={`/code/lookup/${result.code}`}>

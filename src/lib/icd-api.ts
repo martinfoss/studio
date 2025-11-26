@@ -49,7 +49,8 @@ export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
     id: entity.id.split('/').pop(),
     code: entity.theCode,
     title: entity.title.replace(/<[^>]*>/g, ''), // Strip all HTML tags from title
-    description: entity.definition,
+    // The definition from search is often sparse, so we'll fetch it on demand.
+    description: entity.definition || 'No description available.', 
   }));
 }
 
@@ -78,7 +79,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
       ...data,
       id: data.id.split('/').pop(),
       code: code,
-      description: data.definition?.label || 'No description available.',
+      description: data.definition?.['@value'] || 'No description available.',
       title: data.title['@value'].replace(/<[^>]*>/g, ''),
     };
   } catch (error) {
