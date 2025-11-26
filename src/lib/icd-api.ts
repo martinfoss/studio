@@ -1,3 +1,4 @@
+
 import { IcdEntity, IcdSearchResult } from './types';
 
 function getBaseUrl() {
@@ -67,7 +68,9 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
     if (/^\d+$/.test(idOrCode)) {
       data = await internalIcdApiFetch(`/entity/${idOrCode}`);
     } else {
-      const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=http://id.who.int/icd/entity/${idOrCode}`);
+      const foundationUri = `http://id.who.int/icd/entity/${idOrCode}`;
+      const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=${encodeURIComponent(foundationUri)}`);
+
       if (lookupData && lookupData['@id']) {
         const entityId = lookupData['@id'].split('/').pop();
         data = await internalIcdApiFetch(`/entity/${entityId}`);
