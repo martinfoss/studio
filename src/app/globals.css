@@ -7,10 +7,10 @@
     --background: 206 20% 92%; /* #EBEFF2 - Light grey */
     --foreground: 224 71% 4%;
 
-    --card: 206 20% 98%; /* Lighter than background for contrast */
+    --card: 0 0% 100%; /* white */
     --card-foreground: 224 71% 4%;
 
-    --popover: 206 20% 98%;
+    --popover: 0 0% 100%; /* white */
     --popover-foreground: 224 71% 4%;
 
     /* #377794 - Dark slate blue */
