@@ -1,7 +1,7 @@
 import { Icons } from '@/components/icons';
 import { MainNav } from '@/components/main-nav';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import Link from 'next/link';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <span className="font-bold">ICD-11 Explorer</span>
                   </Link>
               </div>
-              <MainNav />
+              <MainNav isMobile={true} />
             </SheetContent>
           </Sheet>
 

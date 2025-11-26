@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SheetClose } from './ui/sheet';
 
-export function MainNav() {
+export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
   const pathname = usePathname();
 
   const menuItems = [
@@ -38,7 +38,7 @@ export function MainNav() {
         );
         
         // On mobile, wrap with SheetClose to close the drawer on navigation
-        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        if (isMobile) {
           return <SheetClose asChild key={item.href}>{linkContent}</SheetClose>;
         }
 
