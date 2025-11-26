@@ -46,6 +46,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="flex-1">{children}</div>
+      <footer className="py-4 text-center text-sm text-muted-foreground">
+        This tool is for informational purposes only.
+      </footer>
     </div>
   );
 }

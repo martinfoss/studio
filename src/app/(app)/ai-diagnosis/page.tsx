@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AiDiagnosisPage() {
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)]">
+    <div className="flex flex-col min-h-[calc(100vh-8rem)]">
       <PageHeader className="text-center">
         <PageHeaderHeading>AI Diagnostic Suggestions</PageHeaderHeading>
         <PageHeaderDescription>
@@ -23,9 +23,6 @@ export default function AiDiagnosisPage() {
           <DiagnosisForm />
         </div>
       </main>
-      <footer className="py-4 text-center text-sm text-muted-foreground">
-        This tool is for informational purposes only.
-      </footer>
     </div>
   );
 }
