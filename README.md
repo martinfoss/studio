@@ -1,4 +1,4 @@
-# ICD-11 Explorer
+# ICD-11 Webtools
 
 This Next.js application, built with Firebase Studio, provides a user-friendly interface to explore the International Classification of Diseases, 11th Revision (ICD-11).
 

@@ -44,7 +44,7 @@ async function internalIcdApiFetch(endpoint: string) {
 export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
   const params = new URLSearchParams({ q: query, useFlexisearch: 'true' });
   // The endpoint path remains the same, but it's now relative to our internal API
-  const data = await internalIcdApiFetch(`/release/11/2024-01/mms/search?${params.toString()}`);
+  const data = await internalIcdApiFetch(`/release/11/2025-01/mms/search?${params.toString()}`);
 
   if (!data.destinationEntities) {
     return [];
@@ -70,7 +70,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
     } else {
       // For alphanumeric codes, use the lookup endpoint
       const foundationUri = `http://id.who.int/icd/entity/${idOrCode}`;
-      const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=${encodeURIComponent(foundationUri)}`);
+      const lookupData = await internalIcdApiFetch(`/release/11/2025-01/mms/lookup?foundationUri=${encodeURIComponent(foundationUri)}`);
       
       if (lookupData && lookupData['@id']) {
         const entityId = lookupData['@id'].split('/').pop();
@@ -114,7 +114,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
 
 // Get the root entities (chapters)
 export async function getRootEntities(): Promise<IcdEntity[]> {
-  const data = await internalIcdApiFetch('/release/11/2024-01/mms');
+  const data = await internalIcdApiFetch('/release/11/2025-01/mms');
   if (!data || !data.child) {
     return [];
   }
