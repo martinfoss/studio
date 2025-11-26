@@ -40,18 +40,19 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
   };
 
   useEffect(() => {
-    if (isOpen && (!description || description === 'No description available.')) {
+    // Only fetch if the panel is opened and we haven't fetched a real description yet.
+    if (isOpen && description === 'No description available.') {
       setIsLoading(true);
       getEntity(result.id)
         .then((entity) => {
-          if (entity && entity.description) {
+          if (entity && entity.description && entity.description !== 'No description available.') {
             setDescription(entity.description);
           } else {
-            setDescription('No description available for this code.');
+            setDescription('No detailed description is available for this code.');
           }
         })
         .catch(() => {
-          setDescription('Could not load description.');
+          setDescription('Could not load the description at this time.');
         })
         .finally(() => {
           setIsLoading(false);
@@ -117,7 +118,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {description || 'No description available.'}
+                {description}
               </p>
             )}
             <div className="flex justify-end">

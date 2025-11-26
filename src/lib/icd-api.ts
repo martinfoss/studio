@@ -50,7 +50,7 @@ export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
     code: entity.theCode,
     title: entity.title.replace(/<[^>]*>/g, ''), // Strip all HTML tags from title
     // The definition from search is often sparse, so we'll fetch it on demand.
-    description: entity.definition || 'No description available.', 
+    description: 'No description available.', 
   }));
 }
 
