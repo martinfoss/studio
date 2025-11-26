@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 import { getRootEntities } from '@/lib/icd-api';
@@ -16,7 +17,7 @@ export default async function BrowsePage() {
       <PageHeader className="text-center">
         <PageHeaderHeading>Browse ICD-11</PageHeaderHeading>
         <PageHeaderDescription>
-          Explore the hierarchical structure of the ICD-11 classification by drilling down through the chapters.
+          Explore the hierarchical structure of the ICD-11 classification.
         </PageHeaderDescription>
       </PageHeader>
       <main className="flex-1 container py-6">
