@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -24,7 +25,6 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
   const { toast } = useToast();
   const [isCopied, setIsCopied] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  // We'll use a more specific state to track the full description
   const [detailedDescription, setDetailedDescription] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
