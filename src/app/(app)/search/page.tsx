@@ -11,13 +11,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 function SearchPageSkeleton() {
   return (
     <main className="container py-6">
-       <div className="mt-6 space-y-2">
+      <div className="mt-6 space-y-2">
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
       </div>
     </main>
-  )
+  );
 }
 
 export default function SearchPage() {
@@ -30,13 +30,11 @@ export default function SearchPage() {
         </PageHeaderDescription>
         <div className="mt-6 mx-auto max-w-lg">
           <Suspense>
-             <SearchPageClient />
+            <SearchPageClient />
           </Suspense>
         </div>
       </PageHeader>
-      <Suspense fallback={<SearchPageSkeleton />}>
-        <SearchPageClient />
-      </Suspense>
+      {/* The second instance and its Suspense wrapper are now removed. */}
     </>
   );
 }
