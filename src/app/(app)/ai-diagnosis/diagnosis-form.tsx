@@ -27,35 +27,52 @@ import {
 } from '@/components/ui/dialog';
 import Link from 'next/link';
 
+type SuggestedDiagnosis = {
+  code: string;
+  confidence: number;
+};
+
 type DiagnosticSuggestionState = {
-  suggestedIcd11Codes?: string[];
+  suggestedDiagnoses?: SuggestedDiagnosis[];
   reasoning?: string;
   error?: string | null;
 }
 
 const initialState: DiagnosticSuggestionState = {
-  suggestedIcd11Codes: [],
+  suggestedDiagnoses: [],
   reasoning: '',
   error: null,
 };
 
-function SuggestedCodeItem({ code, onExplain }: { code: string; onExplain: (code: string) => void; }) {
+function SuggestedCodeItem({
+  diagnosis,
+  onExplain,
+}: {
+  diagnosis: SuggestedDiagnosis;
+  onExplain: (code: string) => void;
+}) {
   const [isCopied, setIsCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(code);
+    navigator.clipboard.writeText(diagnosis.code);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
 
   return (
     <li className="flex items-center justify-between rounded-md border p-3">
-      <Link
-        href={`/code/lookup/${code}`}
-        className="text-lg text-primary hover:underline font-sans" // Removed font-mono
-      >
-        {code}
-      </Link>
+      <div className='flex flex-col gap-1'>
+         <Link
+          href={`/code/lookup/${diagnosis.code}`}
+          className="text-lg text-primary hover:underline font-sans"
+        >
+          {diagnosis.code}
+        </Link>
+        <p className="text-sm text-muted-foreground">
+            Confidence: {(diagnosis.confidence * 100).toFixed(0)}%
+        </p>
+      </div>
+
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"
@@ -72,7 +89,7 @@ function SuggestedCodeItem({ code, onExplain }: { code: string; onExplain: (code
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => onExplain(code)}
+          onClick={() => onExplain(diagnosis.code)}
         >
           <Lightbulb className="mr-2 h-4 w-4" />
           Explain
@@ -144,14 +161,6 @@ export function DiagnosisForm() {
                 />
               </div>
             </div>
-            {isFormInvalid && !isPending && (
-              <Alert variant="destructive" className="mt-4">
-                <Terminal className="h-4 w-4" />
-                <AlertDescription>
-                  Please fill out the patient symptoms field to get a suggestion.
-                </AlertDescription>
-              </Alert>
-            )}
           </CardContent>
           <CardFooter className="flex justify-end">
              <Button type="submit" disabled={isPending || isFormInvalid}>
@@ -190,12 +199,12 @@ export function DiagnosisForm() {
           <CardContent className="space-y-6">
              <div>
               <h3 className="font-semibold mb-2">Suggested Codes</h3>
-              {state.suggestedIcd11Codes && state.suggestedIcd11Codes.length > 0 ? (
+              {state.suggestedDiagnoses && state.suggestedDiagnoses.length > 0 ? (
                 <ul className="space-y-2">
-                  {state.suggestedIcd11Codes.map((code: string) => (
+                  {state.suggestedDiagnoses.map((diagnosis: SuggestedDiagnosis) => (
                     <SuggestedCodeItem
-                      key={code}
-                      code={code}
+                      key={diagnosis.code}
+                      diagnosis={diagnosis}
                       onExplain={handleExplainCode}
                     />
                   ))}

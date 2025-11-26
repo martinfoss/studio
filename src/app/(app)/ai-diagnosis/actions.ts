@@ -15,7 +15,7 @@ export async function getDiagnosticSuggestions(
 
   try {
     const result = await suggestDiagnosis(input);
-    return result;
+    return { ...result, error: null };
   } catch (error: any) {
     console.error('Error in getDiagnosticSuggestions:', error);
     // Provide a more specific error message if possible
@@ -23,7 +23,7 @@ export async function getDiagnosticSuggestions(
       ? 'The AI feature is not configured correctly. Please check your API key.'
       : 'Failed to get suggestions. Please try again.';
     return { 
-      suggestedIcd11Codes: [],
+      suggestedDiagnoses: [],
       reasoning: '',
       error: errorMessage, 
     };

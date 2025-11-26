@@ -20,9 +20,18 @@ const DiagnosticSuggestionInputSchema = z.object({
 export type DiagnosticSuggestionInput = z.infer<typeof DiagnosticSuggestionInputSchema>;
 
 const DiagnosticSuggestionOutputSchema = z.object({
-  suggestedIcd11Codes: z
-    .array(z.string())
-    .describe('An array of ICD-11 codes that are suggested based on the input data.'),
+  suggestedDiagnoses: z
+    .array(
+      z.object({
+        code: z.string().describe('The suggested ICD-11 code.'),
+        confidence: z
+          .number()
+          .describe(
+            'The confidence score (from 0.0 to 1.0) for the suggestion.'
+          ),
+      })
+    )
+    .describe('An array of suggested diagnoses with codes and confidence scores.'),
   reasoning: z
     .string()
     .describe('The reasoning behind the suggested ICD-11 codes.'),
@@ -39,13 +48,15 @@ const diagnosticSuggestionPrompt = ai.definePrompt({
   output: {schema: DiagnosticSuggestionOutputSchema},
   prompt: `You are an AI assistant specialized in suggesting relevant ICD-11 codes based on patient information.
 
-  Analyze the provided patient symptoms to identify potential diagnoses and suggest corresponding ICD-11 codes.
-  Explain the reasoning behind each suggested code.
+  Analyze the provided patient symptoms to identify potential diagnoses. For each potential diagnosis, provide:
+  1. The corresponding ICD-11 code.
+  2. A confidence score from 0.0 to 1.0, representing how certain you are about the suggestion.
+  3. Explain the reasoning behind your suggestions.
 
   Patient Symptoms: {{{patientSymptoms}}}
 
-  Based on the provided information, suggest relevant ICD-11 codes and explain your reasoning. Return your response as a valid JSON object.
-  If no codes are applicable, return an empty array for suggestedIcd11Codes.
+  Return your response as a valid JSON object.
+  If no codes are applicable, return an empty array for suggestedDiagnoses.
   `,
 });
 
@@ -58,7 +69,7 @@ const diagnosticSuggestionFlow = ai.defineFlow(
   async (input) => {
     if (!input || !input.patientSymptoms?.trim()) {
       return {
-        suggestedIcd11Codes: [],
+        suggestedDiagnoses: [],
         reasoning: 'Please provide patient symptoms to get a suggestion.',
       };
     }
