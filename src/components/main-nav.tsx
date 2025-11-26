@@ -21,7 +21,7 @@ export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
     },
     {
       href: '/ai-diagnosis',
-      label: 'AI Diagnosis',
+      label: 'AI Assistant',
       isActive: pathname.startsWith('/ai-diagnosis'),
     },
   ];
