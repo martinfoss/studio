@@ -78,7 +78,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
     
     return {
       ...data,
-      id: data.id.split('/').pop(),
+      id: data['@id'].split('/').pop(),
       code: code,
       description: data.definition?.['@value'] || 'No description available.',
       title: data.title?.['@value']?.replace(/<[^>]*>/g, '') || data.title,
