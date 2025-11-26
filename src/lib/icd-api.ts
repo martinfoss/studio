@@ -61,18 +61,33 @@ export async function searchIcd(query: string): Promise<IcdSearchResult[]> {
 // Get details for a specific entity
 export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
   try {
-    const entityId = idOrCode.split('/').pop() || idOrCode;
-    const data = await internalIcdApiFetch(`/entity/${entityId}`);
+    let data;
+    // If the idOrCode is purely numeric, it's a direct entity ID.
+    // Otherwise, it's a code that needs to be looked up.
+    if (/^\d+$/.test(idOrCode)) {
+      data = await internalIcdApiFetch(`/entity/${idOrCode}`);
+    } else {
+      const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=http://id.who.int/icd/entity/${idOrCode}`);
+      if (lookupData && lookupData['@id']) {
+        const entityId = lookupData['@id'].split('/').pop();
+        data = await internalIcdApiFetch(`/entity/${entityId}`);
+      } else {
+         // Fallback for codes that might be entity IDs with non-numeric chars
+        const entityId = idOrCode.split('/').pop() || idOrCode;
+        data = await internalIcdApiFetch(`/entity/${entityId}`);
+      }
+    }
 
     if(!data) return null;
 
-    // The 'code' property might not exist, so we default to an empty string.
     let code = data.code || '';
     
     // Sometimes the API returns a full URL for the code, we need to fetch it.
-    if (code.startsWith('http')) {
+    if (code && code.startsWith('http')) {
         try {
-            const codeInfo = await internalIcdApiFetch(code.substring(code.indexOf('/entity')));
+            const codeUrlParts = new URL(code).pathname.split('/');
+            const codeEntityId = codeUrlParts[codeUrlParts.length - 2];
+            const codeInfo = await internalIcdApiFetch(`/entity/${codeEntityId}`);
             code = codeInfo.code;
         } catch (e) {
             console.error('Could not fetch code info', e);
