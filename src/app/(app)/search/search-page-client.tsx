@@ -9,6 +9,7 @@ import { SearchResultItem } from './search-result-item';
 import { useSearchParams } from 'next/navigation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function SearchResults({
   results,
@@ -43,6 +44,16 @@ function SearchResults({
   );
 }
 
+function SearchPageSkeleton() {
+    return (
+      <div className="mt-6 space-y-2">
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    );
+  }
+
 // This component is wrapped in Suspense in the parent
 function SearchContent() {
   const searchParams = useSearchParams();
@@ -73,18 +84,19 @@ function SearchContent() {
 
   return (
     <>
-      <SearchForm initialQuery={query} onQueryChange={setQuery} />
-      <main className="container py-6">
-        <SearchResults results={results} query={debouncedQuery} isLoading={isPending} />
-      </main>
+      <div className="mx-auto max-w-lg">
+        <SearchForm initialQuery={query} onQueryChange={setQuery} />
+      </div>
+      <SearchResults results={results} query={debouncedQuery} isLoading={isPending} />
     </>
   );
 }
 
 
 export function SearchPageClient() {
-  // useSearchParams is used in SearchContent, which is wrapped in Suspense
-  // in the main SearchPage component.
-  return <SearchContent />;
+  return (
+    <Suspense fallback={<SearchPageSkeleton />}>
+      <SearchContent />
+    </Suspense>
+  );
 }
-

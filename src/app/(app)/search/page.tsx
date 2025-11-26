@@ -10,13 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function SearchPageSkeleton() {
   return (
-    <main className="container py-6">
-      <div className="mt-6 space-y-2">
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-      </div>
-    </main>
+    <div className="mt-6 space-y-2">
+      <Skeleton className="h-16 w-full" />
+      <Skeleton className="h-16 w-full" />
+      <Skeleton className="h-16 w-full" />
+    </div>
   );
 }
 
@@ -29,12 +27,14 @@ export default function SearchPage() {
           Find any ICD-11 code by searching for keywords.
         </PageHeaderDescription>
         <div className="mt-6 mx-auto max-w-lg">
-          <Suspense>
-            <SearchPageClient />
-          </Suspense>
+           {/* The SearchForm is now part of SearchPageClient */}
         </div>
       </PageHeader>
-      {/* The second instance and its Suspense wrapper are now removed. */}
+      <main className="container py-6 max-w-4xl mx-auto">
+        <Suspense fallback={<SearchPageSkeleton />}>
+          <SearchPageClient />
+        </Suspense>
+      </main>
     </>
   );
 }
