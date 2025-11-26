@@ -1,5 +1,5 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useRef, useEffect } from 'react';
 import {
   getCodeExplanation,
   getDiagnosticSuggestions,
@@ -32,10 +32,10 @@ const initialState = {
   error: null,
 };
 
-function SubmitButton() {
+function SubmitButton({ formInvalid }: { formInvalid: boolean }) {
   const { pending } = useActionState(getDiagnosticSuggestions, initialState);
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending || formInvalid}>
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -62,6 +62,23 @@ export function DiagnosisForm() {
   } | null>(null);
   const [isExplanationLoading, setIsExplanationLoading] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const [isFormInvalid, setIsFormInvalid] = useState(true);
+
+  const handleInputChange = () => {
+    const form = formRef.current;
+    if (form) {
+      const formData = new FormData(form);
+      const patientSymptoms = formData.get('patientSymptoms') as string;
+      const labResults = formData.get('labResults') as string;
+      setIsFormInvalid(!patientSymptoms?.trim() && !labResults?.trim());
+    }
+  };
+  
+  useEffect(() => {
+    handleInputChange();
+  }, []);
+
   const handleExplainCode = async (code: string) => {
     setIsExplanationLoading(true);
     const result = await getCodeExplanation(code);
@@ -79,7 +96,11 @@ export function DiagnosisForm() {
   return (
     <>
       <Card>
-        <form action={formAction}>
+        <form
+          ref={formRef}
+          action={formAction}
+          onChange={handleInputChange}
+        >
           <CardContent className="pt-6">
             <div className="grid w-full items-center gap-6">
               <div className="flex flex-col space-y-2">
@@ -89,7 +110,6 @@ export function DiagnosisForm() {
                   name="patientSymptoms"
                   placeholder="e.g., persistent cough, fever, shortness of breath..."
                   rows={4}
-                  required
                 />
               </div>
               <div className="flex flex-col space-y-2">
@@ -99,13 +119,28 @@ export function DiagnosisForm() {
                   name="labResults"
                   placeholder="e.g., White blood cell count: 15,000/mcL, Chest X-ray: shows consolidation in the left lower lobe..."
                   rows={4}
-                  required
                 />
               </div>
             </div>
+            {!isFormInvalid && (
+             <Alert className="mt-4">
+                <Lightbulb className="h-4 w-4" />
+                <AlertDescription>
+                  Please provide at least one of the fields above for the best results.
+                </AlertDescription>
+              </Alert>
+            )}
+            {isFormInvalid && (
+              <Alert variant="destructive" className="mt-4">
+                <Terminal className="h-4 w-4" />
+                <AlertDescription>
+                  Please fill out at least one of the fields to get a suggestion.
+                </AlertDescription>
+              </Alert>
+            )}
           </CardContent>
           <CardFooter className="flex justify-end">
-            <SubmitButton />
+            <SubmitButton formInvalid={isFormInvalid} />
           </CardFooter>
         </form>
       </Card>

@@ -15,8 +15,9 @@ import {z} from 'genkit';
 const DiagnosticSuggestionInputSchema = z.object({
   patientSymptoms: z
     .string()
-    .describe('A description of the patient\'s symptoms.'),
-  labResults: z.string().describe('The patient\'s lab results.'),
+    .optional()
+    .describe("A description of the patient's symptoms."),
+  labResults: z.string().optional().describe("The patient's lab results."),
 });
 export type DiagnosticSuggestionInput = z.infer<typeof DiagnosticSuggestionInputSchema>;
 
@@ -40,11 +41,16 @@ const diagnosticSuggestionPrompt = ai.definePrompt({
   output: {schema: DiagnosticSuggestionOutputSchema},
   prompt: `You are an AI assistant specialized in suggesting relevant ICD-11 codes based on patient information.
 
-  Analyze the provided patient symptoms and lab results to identify potential diagnoses and suggest corresponding ICD-11 codes.
+  Analyze the provided patient information to identify potential diagnoses and suggest corresponding ICD-11 codes.
   Explain the reasoning behind each suggested code.
 
+  {{#if patientSymptoms}}
   Patient Symptoms: {{{patientSymptoms}}}
+  {{/if}}
+
+  {{#if labResults}}
   Lab Results: {{{labResults}}}
+  {{/if}}
 
   Based on the provided information, suggest relevant ICD-11 codes and explain your reasoning. Return your response as a valid JSON object.
   If no codes are applicable, return an empty array for suggestedIcd11Codes.
@@ -57,7 +63,13 @@ const diagnosticSuggestionFlow = ai.defineFlow(
     inputSchema: DiagnosticSuggestionInputSchema,
     outputSchema: DiagnosticSuggestionOutputSchema,
   },
-  async input => {
+  async (input) => {
+    if (!input.patientSymptoms && !input.labResults) {
+      return {
+        suggestedIcd11Codes: [],
+        reasoning: 'Please provide either patient symptoms or lab results to get a suggestion.',
+      };
+    }
     const {output} = await diagnosticSuggestionPrompt(input);
     return output!;
   }
