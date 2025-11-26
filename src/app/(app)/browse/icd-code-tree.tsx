@@ -68,8 +68,10 @@ function TreeNode({ node, level }: TreeNodeProps) {
           </Button>
           <div className="flex-1 min-w-0 ml-2">
             <Link href={`/code/${node.id}`} className="group">
-              <span className="font-mono text-sm text-primary group-hover:underline">{node.code}</span>
-              <p className="text-base text-foreground truncate group-hover:text-primary transition-colors">{node.title}</p>
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-sm text-primary group-hover:underline shrink-0">{node.code}</span>
+                <p className="text-base text-foreground truncate group-hover:text-primary transition-colors">{node.title}</p>
+              </div>
             </Link>
           </div>
         </div>
