@@ -40,7 +40,7 @@ function PageHeaderDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("mt-2 text-lg text-muted-foreground", className)}
+      className={cn("mt-2 text-lg text-primary/90 dark:text-primary/80", className)}
       {...props}
     />
   );
