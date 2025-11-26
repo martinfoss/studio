@@ -21,6 +21,7 @@ type CodePageProps = {
 };
 
 async function getSimpleEntity(url: string): Promise<{ id: string, title: string } | null> {
+  if (!url) return null;
   const entityId = url.split('/').pop();
   if (!entityId) return null;
   try {
@@ -36,11 +37,12 @@ async function getParentHierarchy(entity: IcdEntity) {
   if (entity.parent && entity.parent.length > 0) {
     let currentParentUrl = entity.parent[0];
     while (currentParentUrl && parents.length < 5) { // Limit depth to prevent infinite loops
-      const parent = await getSimpleEntity(currentParentUrl);
-      if (parent) {
-        parents.unshift(parent);
-        // getSimpleEntity returns the full entity now, so we can get parent from it
-        const parentEntity = await getEntity(parent.id);
+      const parentId = currentParentUrl.split('/').pop();
+      if (!parentId) break;
+
+      const parentEntity = await getEntity(parentId);
+      if (parentEntity) {
+        parents.unshift({ id: parentEntity.id, title: parentEntity.title });
         currentParentUrl = parentEntity?.parent?.[0];
       } else {
         break;

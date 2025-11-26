@@ -71,7 +71,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
       // For alphanumeric codes, use the lookup endpoint
       const foundationUri = `http://id.who.int/icd/entity/${idOrCode}`;
       const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=${encodeURIComponent(foundationUri)}`);
-
+      
       if (lookupData && lookupData['@id']) {
         const entityId = lookupData['@id'].split('/').pop();
         data = await internalIcdApiFetch(`/entity/${entityId}`);
