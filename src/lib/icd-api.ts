@@ -68,6 +68,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
     if (/^\d+$/.test(idOrCode)) {
       data = await internalIcdApiFetch(`/entity/${idOrCode}`);
     } else {
+      // For alphanumeric codes, use the lookup endpoint
       const foundationUri = `http://id.who.int/icd/entity/${idOrCode}`;
       const lookupData = await internalIcdApiFetch(`/release/11/2024-01/mms/lookup?foundationUri=${encodeURIComponent(foundationUri)}`);
 
@@ -76,6 +77,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
         data = await internalIcdApiFetch(`/entity/${entityId}`);
       } else {
          // Fallback for codes that might be entity IDs with non-numeric chars
+         // The API sometimes uses the code itself as the ID in the URL structure
         const entityId = idOrCode.split('/').pop() || idOrCode;
         data = await internalIcdApiFetch(`/entity/${entityId}`);
       }
