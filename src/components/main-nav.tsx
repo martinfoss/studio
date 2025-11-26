@@ -21,29 +21,46 @@ export function MainNav({ isMobile = false }: { isMobile?: boolean }) {
     },
   ];
 
-  return (
-    <nav className="flex flex-col md:flex-row items-start md:items-center space-y-2 md:space-y-0 md:space-x-6 text-base md:text-sm font-medium px-6 md:px-0">
-      {menuItems.map((item) => {
-        const linkContent = (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              'w-full md:w-auto transition-colors hover:text-foreground/80 py-2 md:py-0',
-              item.isActive ? 'text-foreground' : 'text-foreground/60'
-            )}
-          >
-            {item.label}
-          </Link>
-        );
-        
-        // On mobile, wrap with SheetClose to close the drawer on navigation
-        if (isMobile) {
-          return <SheetClose asChild key={item.href}>{linkContent}</SheetClose>;
-        }
+  const NavLinks = () => (
+    <>
+      {menuItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={cn(
+            'w-full md:w-auto transition-colors hover:text-foreground/80 py-2 md:py-0',
+            item.isActive ? 'text-foreground' : 'text-foreground/60'
+          )}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </>
+  );
 
-        return linkContent;
-      })}
+  if (isMobile) {
+    return (
+      <nav className="flex flex-col items-start space-y-2 px-6">
+        {menuItems.map((item) => (
+          <SheetClose asChild key={item.href}>
+            <Link
+              href={item.href}
+              className={cn(
+                'w-full transition-colors hover:text-foreground/80 py-2',
+                item.isActive ? 'text-foreground' : 'text-foreground/60'
+              )}
+            >
+              {item.label}
+            </Link>
+          </SheetClose>
+        ))}
+      </nav>
+    );
+  }
+
+  return (
+    <nav className="flex flex-row items-center space-x-6 text-sm font-medium">
+      <NavLinks />
     </nav>
   );
 }
