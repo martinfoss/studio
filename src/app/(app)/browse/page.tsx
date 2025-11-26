@@ -13,7 +13,7 @@ export default async function BrowsePage() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-8rem)]">
-      <PageHeader>
+      <PageHeader className="text-center">
         <PageHeaderHeading>Browse ICD-11</PageHeaderHeading>
         <PageHeaderDescription>
           Explore the hierarchical structure of the ICD-11 classification by drilling down through the chapters.
