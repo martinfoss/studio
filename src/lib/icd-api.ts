@@ -80,7 +80,7 @@ export async function getEntity(idOrCode: string): Promise<IcdEntity | null> {
       id: data.id.split('/').pop(),
       code: code,
       description: data.definition?.['@value'] || 'No description available.',
-      title: data.title['@value'].replace(/<[^>]*>/g, ''),
+      title: data.title?.['@value']?.replace(/<[^>]*>/g, '') || data.title,
     };
   } catch (error) {
     console.error(`Failed to fetch entity ${idOrCode}:`, error);
