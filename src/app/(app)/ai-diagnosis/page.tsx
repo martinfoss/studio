@@ -5,16 +5,16 @@ import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/componen
 export const metadata: Metadata = {
   title: 'AI Diagnostic Suggestions',
   description:
-    'Get AI-powered suggestions for ICD-11 codes based on symptoms and lab results.',
+    'Get AI-powered suggestions for ICD-11 codes based on symptoms.',
 };
 
 export default function AiDiagnosisPage() {
   return (
     <>
-      <PageHeader>
+      <PageHeader className="text-center">
         <PageHeaderHeading>AI Diagnostic Suggestions</PageHeaderHeading>
         <PageHeaderDescription>
-          Enter patient symptoms and lab results to receive AI-powered ICD-11
+          Enter patient symptoms to receive AI-powered ICD-11
           code suggestions. This tool is for informational purposes only.
         </PageHeaderDescription>
       </PageHeader>
