@@ -3,16 +3,16 @@ import { DiagnosisForm } from './diagnosis-form';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 
 export const metadata: Metadata = {
-  title: 'AI Diagnostic Suggestions',
+  title: 'ICD-11 AI Coding Assistant',
   description:
-    'Get AI-powered suggestions for ICD-11 codes based on symptoms.',
+    'Use an AI assistant to get suggestions for ICD-11 codes based on symptoms.',
 };
 
 export default function AiDiagnosisPage() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-8rem)]">
       <PageHeader className="text-center">
-        <PageHeaderHeading>AI Diagnostic Suggestions</PageHeaderHeading>
+        <PageHeaderHeading>ICD-11 AI Coding Assistant</PageHeaderHeading>
         <PageHeaderDescription>
           Enter patient symptoms to receive AI-powered ICD-11
           code suggestions.
