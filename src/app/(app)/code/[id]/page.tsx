@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: CodePageProps) {
 
   return {
     title: `${entity.code} - ${entity.title}`,
-    description: entity.definition,
+    description: entity.description,
   };
 }
 

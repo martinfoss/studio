@@ -3,7 +3,7 @@ export type IcdSearchResult = {
   id: string; // The unique ID of the entity, e.g., "1843201402"
   code: string; // The ICD code, e.g., "1A00"
   title: string; // The title of the entity, e.g., "Cholera"
-  definition: string; // A short definition
+  description: string; // A short description
 };
 
 // A more detailed type for a single ICD entity
@@ -12,7 +12,7 @@ export type IcdEntity = {
   '@id': string;
   id: string;
   title: string;
-  definition: string;
+  description: string;
   parent: string[];
   child?: string[];
   code: string;

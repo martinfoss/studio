@@ -48,10 +48,10 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
       <div className="md:col-span-2 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Definition</CardTitle>
+            <CardTitle>Description</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">{entity.definition}</p>
+            <p className="text-muted-foreground">{entity.description}</p>
           </CardContent>
         </Card>
 

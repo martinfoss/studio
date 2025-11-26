@@ -87,7 +87,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
           <div className="px-4 pb-4 space-y-4">
             <Separator />
             <p className="text-sm text-muted-foreground">
-              {result.definition || 'No definition available.'}
+              {result.description || 'No description available.'}
             </p>
             <div className="flex justify-end">
               <Button asChild variant="link" size="sm">
