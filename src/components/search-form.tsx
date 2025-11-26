@@ -49,7 +49,7 @@ export function SearchForm({
           <Input
             type="search"
             placeholder="Search for codes or terms..."
-            className="w-full pl-10"
+            className="w-full pl-10 bg-card"
             value={query}
             onChange={handleChange}
           />
