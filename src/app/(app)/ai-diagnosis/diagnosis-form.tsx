@@ -61,7 +61,7 @@ function SuggestedCodeItem({
   };
 
   return (
-    <li className="flex items-center justify-between rounded-md border p-3">
+    <li className="flex items-center justify-between rounded-md border bg-card p-3">
       <div className='flex flex-col gap-1 flex-1 min-w-0'>
          <Link
           href={`/code/lookup/${diagnosis.code}`}
