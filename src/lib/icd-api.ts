@@ -1,4 +1,3 @@
-
 import { IcdEntity, IcdSearchResult } from './types';
 
 function getBaseUrl() {
@@ -30,6 +29,10 @@ async function internalIcdApiFetch(endpoint: string) {
   if (!res.ok) {
     const errorBody = await res.text();
     console.error(`Internal ICD API request failed: ${res.status} ${res.statusText}`, errorBody);
+    // For 404s, we don't want to throw an error, just return null
+    if (res.status === 404) {
+      return null;
+    }
     throw new Error(`Internal ICD API request failed: ${res.status} ${res.statusText}`);
   }
 

@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import { CodeDetails } from './code-details';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
+import * as React from 'react';
 
 type CodePageProps = {
   params: {
@@ -24,7 +25,7 @@ async function getSimpleEntity(url: string): Promise<{ id: string, title: string
   if (!entityId) return null;
   try {
     const entity = await getEntity(entityId);
-    return entity ? { id: entityId, title: entity.title } : null;
+    return entity ? { id: entity.id, title: entity.title } : null;
   } catch {
     return null;
   }
@@ -38,8 +39,9 @@ async function getParentHierarchy(entity: IcdEntity) {
       const parent = await getSimpleEntity(currentParentUrl);
       if (parent) {
         parents.unshift(parent);
+        // getSimpleEntity returns the full entity now, so we can get parent from it
         const parentEntity = await getEntity(parent.id);
-        currentParentUrl = parentEntity?.parent[0];
+        currentParentUrl = parentEntity?.parent?.[0];
       } else {
         break;
       }
@@ -48,8 +50,8 @@ async function getParentHierarchy(entity: IcdEntity) {
   return parents;
 }
 
-
 export async function generateMetadata({ params }: CodePageProps) {
+  // Handle two types of IDs: direct ID (e.g., 12345) and lookup by code (e.g., lookup/RA01.0)
   const entityId = params.id.startsWith('lookup/') ? params.id.substring(7) : params.id;
   const entity = await getEntity(entityId);
 
@@ -75,7 +77,6 @@ export default async function CodePage({ params }: CodePageProps) {
   }
   
   const parents = await getParentHierarchy(entity);
-
   const children = entity.child ? (await Promise.all(entity.child.map(url => getSimpleEntity(url)))).filter(Boolean) as {id: string; title: string}[] : [];
 
   return (
@@ -115,6 +116,3 @@ export default async function CodePage({ params }: CodePageProps) {
     </>
   );
 }
-
-// We need this for React import in the JSX to work.
-import * as React from 'react';

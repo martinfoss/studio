@@ -16,7 +16,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Lightbulb, Loader2, Network, Sparkles, Users } from 'lucide-react';
+import { Lightbulb, Loader2, Network, Sparkles, Users, XCircle } from 'lucide-react';
 import { getCodeExplanation } from '../../ai-diagnosis/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
@@ -51,11 +51,11 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
             <CardTitle>Description</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">{entity.description}</p>
+            <p className="text-muted-foreground prose">{entity.description}</p>
           </CardContent>
         </Card>
 
-        <Accordion type="multiple" defaultValue={['inclusions']} className="w-full">
+        <Accordion type="multiple" defaultValue={['inclusions', 'exclusions', 'children']} className="w-full">
           {childrenList.length > 0 && (
             <AccordionItem value="children">
               <AccordionTrigger className="text-lg font-semibold">
@@ -88,14 +88,32 @@ export function CodeDetails({ entity, childrenList }: CodeDetailsProps) {
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                <ul className="list-disc space-y-2 pl-5 text-muted-foreground prose">
                   {entity.inclusion.map((item, index) => (
-                    <li key={index}>{item.label}</li>
+                    <li key={index} dangerouslySetInnerHTML={{ __html: item.label }} />
                   ))}
                 </ul>
               </AccordionContent>
             </AccordionItem>
           )}
+
+          {entity.exclusion && entity.exclusion.length > 0 && (
+             <AccordionItem value="exclusions">
+             <AccordionTrigger className="text-lg font-semibold">
+               <div className="flex items-center gap-2">
+                 <XCircle className="h-5 w-5" /> Exclusions
+               </div>
+             </AccordionTrigger>
+             <AccordionContent>
+               <ul className="list-disc space-y-2 pl-5 text-muted-foreground prose">
+                 {entity.exclusion.map((item, index) => (
+                   <li key={index} dangerouslySetInnerHTML={{ __html: item.label }} />
+                 ))}
+               </ul>
+             </AccordionContent>
+           </AccordionItem>
+          )}
+
         </Accordion>
       </div>
       <div className="space-y-6">
