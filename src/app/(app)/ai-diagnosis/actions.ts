@@ -16,12 +16,16 @@ export async function getDiagnosticSuggestions(
   try {
     const result = await suggestDiagnosis(input);
     return result;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in getDiagnosticSuggestions:', error);
+    // Provide a more specific error message if possible
+    const errorMessage = error.message?.includes('API key not valid') 
+      ? 'The AI feature is not configured correctly. Please check your API key.'
+      : 'Failed to get suggestions. Please try again.';
     return { 
       suggestedIcd11Codes: [],
       reasoning: '',
-      error: 'Failed to get suggestions. Please try again.' 
+      error: errorMessage, 
     };
   }
 }

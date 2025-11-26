@@ -56,7 +56,7 @@ const diagnosticSuggestionFlow = ai.defineFlow(
     outputSchema: DiagnosticSuggestionOutputSchema,
   },
   async (input) => {
-    if (!input.patientSymptoms) {
+    if (!input || !input.patientSymptoms?.trim()) {
       return {
         suggestedIcd11Codes: [],
         reasoning: 'Please provide patient symptoms to get a suggestion.',
