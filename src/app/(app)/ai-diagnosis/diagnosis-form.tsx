@@ -26,14 +26,20 @@ import {
 } from '@/components/ui/dialog';
 import Link from 'next/link';
 
-const initialState = {
+type DiagnosticSuggestionState = {
+  suggestedIcd11Codes?: string[];
+  reasoning?: string;
+  error?: string | null;
+}
+
+const initialState: DiagnosticSuggestionState = {
   suggestedIcd11Codes: [],
   reasoning: '',
   error: null,
 };
 
 function SubmitButton({ formInvalid }: { formInvalid: boolean }) {
-  const { pending } = useActionState(getDiagnosticSuggestions, initialState);
+  const [state, formAction, pending] = useActionState(getDiagnosticSuggestions, initialState);
   return (
     <Button type="submit" disabled={pending || formInvalid}>
       {pending ? (
@@ -122,14 +128,6 @@ export function DiagnosisForm() {
                 />
               </div>
             </div>
-            {!isFormInvalid && (
-             <Alert className="mt-4">
-                <Lightbulb className="h-4 w-4" />
-                <AlertDescription>
-                  Please provide at least one of the fields above for the best results.
-                </AlertDescription>
-              </Alert>
-            )}
             {isFormInvalid && (
               <Alert variant="destructive" className="mt-4">
                 <Terminal className="h-4 w-4" />
@@ -140,7 +138,10 @@ export function DiagnosisForm() {
             )}
           </CardContent>
           <CardFooter className="flex justify-end">
-            <SubmitButton formInvalid={isFormInvalid} />
+            <Button type="submit" disabled={isFormInvalid}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              Suggest Diagnosis
+            </Button>
           </CardFooter>
         </form>
       </Card>

@@ -6,14 +6,24 @@ import {
 import { explainCode } from '@/ai/flows/code-explanation';
 
 export async function getDiagnosticSuggestions(
-  input: DiagnosticSuggestionInput
+  previousState: any,
+  formData: FormData
 ) {
+  const input: DiagnosticSuggestionInput = {
+    patientSymptoms: formData.get('patientSymptoms') as string,
+    labResults: formData.get('labResults') as string,
+  };
+
   try {
     const result = await suggestDiagnosis(input);
     return result;
   } catch (error) {
     console.error('Error in getDiagnosticSuggestions:', error);
-    return { error: 'Failed to get suggestions. Please try again.' };
+    return { 
+      suggestedIcd11Codes: [],
+      reasoning: '',
+      error: 'Failed to get suggestions. Please try again.' 
+    };
   }
 }
 
