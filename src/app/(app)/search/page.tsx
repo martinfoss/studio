@@ -55,7 +55,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <>
       <PageHeader className="text-center">
-        <PageHeaderHeading>Search the ICD-11</PageHeaderHeading>
+        <PageHeaderHeading>Martins ICD-11 sandbox</PageHeaderHeading>
         <PageHeaderDescription>
           Find any ICD-11 code by searching for keywords.
         </PageHeaderDescription>
